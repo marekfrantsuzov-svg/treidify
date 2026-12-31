@@ -9,6 +9,7 @@ import "@/components/marketing/lx/landing.css";
 import { V5Hero } from "@/components/marketing/v5/hero";
 import "@/components/marketing/v5/landing.css";
 import { ProductShowcase } from "@/components/marketing/v5/showcase";
+import { PromoFilm } from "@/components/marketing/v5/film";
 import { LandingFaq } from "@/components/marketing/v5/faq";
 import { EdFigures } from "@/components/marketing/ed/figures";
 import { EdAccount } from "@/components/marketing/ed/account";
@@ -28,7 +29,7 @@ export const metadata: Metadata = {
 export const revalidate = 3600;
 
 /**
- * Homepage, in the brief's order: navigation, cinematic hero, product showcase, trading intelligence (the rules as
+ * Homepage, in the brief's order: navigation, cinematic hero, the click-to-play film, product showcase, trading intelligence (the rules as
  * figures, then the tool index), account analytics, AI market analysis, Macro Desk and calendar, journal and Account
  * Health, the coach, how it works, plans, FAQ, final call to action, footer.
  */
@@ -38,6 +39,7 @@ export default function Home() {
   return (
     <div className="lx-root ed-root">
       <V5Hero />
+      <PromoFilm />
       <ProductShowcase />
       <EdFigures />
       <EdTools live={live} />
