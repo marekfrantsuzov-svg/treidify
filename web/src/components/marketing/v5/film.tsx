@@ -17,8 +17,10 @@ function pickSource() {
  * Homepage film (#film), click to play. Until the visitor presses play, only Marek's approved thumbnail (untouched,
  * 16:9, AVIF with WebP and JPEG fallbacks) and a glass play button are shown, and the video is not downloaded at all.
  * On click the thumbnail stays up while the video buffers, then cross-fades into the playing film with native controls.
+ * Phones get the `inline` copy inside the hero (between the headline and the lead); tablets and desktops get the block
+ * under the hero. CSS shows exactly one of the two, and a hidden copy downloads nothing (lazy poster, no video).
  */
-export function PromoFilm() {
+export function PromoFilm({ inline = false }: { inline?: boolean }) {
   const [state, setState] = useState<State>("idle");
   const [src, setSrc] = useState<string | null>(null);
   const video = useRef<HTMLVideoElement>(null);
@@ -37,7 +39,7 @@ export function PromoFilm() {
   }
 
   return (
-    <section id="film" className="pf-root" aria-label="Treidify film">
+    <section id={inline ? undefined : "film"} className={inline ? "pf-root pf-inline" : "pf-root pf-block"} aria-label="Treidify film">
       <div className="pf-stage">
         <div className="pf-frame" data-state={state}>
           {src && (
@@ -55,8 +57,8 @@ export function PromoFilm() {
           )}
 
           <picture className="pf-poster">
-            <source type="image/avif" srcSet={`${M}/treidify-film-poster-960.avif 960w, ${M}/treidify-film-poster.avif 1672w`} sizes="(min-width: 1240px) 1160px, 100vw" />
-            <source type="image/webp" srcSet={`${M}/treidify-film-poster-960.webp 960w, ${M}/treidify-film-poster.webp 1672w`} sizes="(min-width: 1240px) 1160px, 100vw" />
+            <source type="image/avif" srcSet={`${M}/treidify-film-poster-960.avif 960w, ${M}/treidify-film-poster.avif 1672w`} sizes="(min-width: 768px) min(1040px, 92vw), 92vw" />
+            <source type="image/webp" srcSet={`${M}/treidify-film-poster-960.webp 960w, ${M}/treidify-film-poster.webp 1672w`} sizes="(min-width: 768px) min(1040px, 92vw), 92vw" />
             <img src={`${M}/treidify-film-poster.jpg`} width={1672} height={941} alt="Treidify. Your Trading Intelligence." decoding="async" loading="lazy" />
           </picture>
 

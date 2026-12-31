@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect } from "react";
 import { ButtonLink } from "@/components/ui/button";
 import { LiveShowcase } from "../live/showcase";
+import { PromoFilm } from "./film";
 import { LightTrails } from "./light-trails";
 
 // Runs before the hero paints: a hero already seen in this tab (reload, back) skips the entrance.
@@ -38,6 +39,7 @@ export function V5Hero() {
             <span className="v5-line v5-title-dim"><span className="v5-in-line" style={d(310)}>Understand why</span></span>{" "}
             <span className="v5-line v5-title-dim"><span className="v5-in-line" style={d(370)}>it moves.</span></span>
           </h1>
+          <div className="v5-in" style={d(300)}><PromoFilm inline /></div>
           <p className="v5-lead v5-in" style={d(350)}>
             Explore market structure, supply and demand zones, macro events and your own MT5 trading performance in one intelligent workspace.
           </p>

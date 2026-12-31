@@ -150,8 +150,18 @@ body:has(.v5-hero) .mk-header .mk-bar { animation: v5-nav 250ms var(--ease-out-e
 .v5-caption { margin-top: clamp(28px, 4vw, 64px); }
 
 /* Homepage film (v5/film.tsx): the approved thumbnail in a glass frame with a violet glow, click to play. */
-.pf-root { position: relative; padding-top: clamp(28px, 5vw, 88px); }
-.pf-stage { position: relative; max-width: 1240px; margin: 0 auto; padding: 0 clamp(16px, 3vw, 40px); }
+.pf-root { position: relative; }
+.pf-block { padding-top: clamp(8px, 2vw, 32px); }
+.pf-stage { position: relative; max-width: 1120px; margin: 0 auto; padding: 0 clamp(16px, 3vw, 40px); }
+/* Phones: the film sits in the hero between the headline and the lead; tablets and desktops: under the hero. */
+.pf-inline { display: none; }
+@media (max-width: 767.98px) {
+  .pf-block { display: none; }
+  .pf-inline { display: block; margin-top: 26px; }
+  .pf-inline .pf-stage { padding: 0; }
+  .pf-inline .pf-stage::before { inset: -10% -4%; filter: blur(28px); }
+  .pf-inline .pf-frame { border-radius: 16px; }
+}
 .pf-stage::before { content: ""; position: absolute; inset: -6% 4%; z-index: 0; pointer-events: none; border-radius: 50%; background: radial-gradient(closest-side, rgba(168, 90, 245, 0.32), rgba(168, 90, 245, 0) 100%); filter: blur(40px); }
 .pf-frame { position: relative; z-index: 1; aspect-ratio: 1672 / 941; overflow: hidden; border-radius: clamp(16px, 2vw, 28px); background: #07060b; box-shadow: 0 50px 120px -40px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.1), 0 30px 120px -30px rgba(168, 90, 245, 0.6); isolation: isolate; }
 .pf-frame::after { content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; border-radius: inherit; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14); }
