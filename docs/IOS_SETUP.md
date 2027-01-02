@@ -59,8 +59,29 @@ is set (universal links and password autofill depend on it).
 ## 3. Database migration (needs Marek's approval)
 
 The app adds four tables (migration `web/drizzle/0009_ios_app.sql`: App Store subscriptions, App Store notification
-log, push devices, community blocks). It is additive only and runs automatically on the next production deploy
-(merge to `main`). Nothing in the website changes behaviour before or after it.
+log, push devices, community blocks). It only creates new tables, indexes and foreign keys to `user`; it changes
+no existing table or row. `web/scripts/predeploy.ts` applies it on the production build, before `next build`; if
+it fails, the build stops and the current deployment keeps serving.
+
+**What changes on the website after the merge.** Sign-in, dashboards and Stripe checkout work as before. The
+website also recognises App Store subscriptions as a plan source, and Stripe checkout refuses a second subscription
+for someone who already pays through the App Store (so nobody pays twice). Reading the new table is wrapped so that
+a missing table never breaks access checks.
+
+**Before merging**
+1. Back up the production database: in Neon, create a branch from `main` named `pre-ios-0009` (Branches › New
+   branch, "Current point in time"). This is an instant copy-on-write snapshot. Neon's point-in-time restore is a
+   second safety net within your plan's history window.
+2. Check that Web CI and iOS CI are green on the PR.
+
+**Rollback plan**
+- App problem only: nothing to do on the server; the website is unaffected while the app is not released.
+- Website problem after the deploy: in Vercel, Deployments › the previous production deployment › Instant
+  Rollback. The old code ignores the four new tables, so no database change is needed. Then revert the merge
+  commit on `main` when ready.
+- Database problem (unexpected): the new tables can be dropped without touching existing data:
+  `DROP TABLE app_store_notification, app_store_subscription, push_device, user_block;` and delete the row for
+  `0009_ios_app` from `drizzle.__drizzle_migrations`. As a last resort, restore from the `pre-ios-0009` branch.
 
 ## 4. Google Cloud (console.cloud.google.com › APIs & Services)
 
