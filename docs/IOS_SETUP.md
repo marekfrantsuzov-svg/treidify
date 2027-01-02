@@ -8,7 +8,7 @@ App facts: name **Treidify**, bundle ID **com.treidify.app**, version **1.0.0**,
 The app talks to `https://app.treidify.com` and uses the same accounts, data and subscriptions as the website.
 
 > Before signing is finalised: confirm which Apple Developer team ships the app. The current membership is an
-> Individual account; the app is to be published by the organization UP ROAS OÜ (confirmed by Marek on
+> Individual account; the app is to be published by the organization UProas OÜ (confirmed by Marek on
 > 2 January 2027; the website legal pages name the same company). App Review expects financial apps to be published by a legal entity (guidelines 3.2.1(viii)
 > and 5.1.1(ix)), so publish from the organization account. A bundle ID can be moved between teams with an app
 > transfer, but it is simpler to register com.treidify.app on the final team from the start.

@@ -13,7 +13,7 @@ Everything here describes what the app actually does; keep it that way when edit
 **Support URL**: https://www.treidify.com/contact
 **Marketing URL**: https://www.treidify.com
 **Privacy Policy URL**: https://www.treidify.com/legal/privacy
-**Copyright**: 2027 UP ROAS OÜ
+**Copyright**: 2027 UProas OÜ
 
 **Description**
 
@@ -84,11 +84,11 @@ These match `ios/Treidify/Resources/PrivacyInfo.xcprivacy`.
 > trades. It does not hold funds, execute orders or give personalised investment advice.
 >
 > Demo account: [reviewer email] / [password]. The account is approved and has Premium access, and a connected
-> sample trading account (clearly labelled "Sample data") so every screen has content without a real broker account.
+> sample trading account (clearly labelled "Sample") so every screen has content without a real broker account.
 >
 > Sign in: email and password, Sign in with Apple, or Google (all reach the same Treidify account, also used on
 > treidify.com). Account deletion: More › Delete account (deletes immediately; Apple and Google users confirm by
-> signing in again).
+> signing in again). Please test deletion with a newly created account so this review login keeps working.
 >
 > Subscriptions: More › Plan and billing shows the four auto-renewable subscriptions (StoreKit). A plan bought on
 > treidify.com is also honoured in the app (guideline 3.1.3(b)); the app does not link to or mention web purchasing.
@@ -104,9 +104,39 @@ These match `ios/Treidify/Resources/PrivacyInfo.xcprivacy`.
 > Market data and news are licensed from our providers (Twelve Data, Finnhub). When a feed is unavailable the app
 > says so; it never shows example prices as live.
 
-**Reviewer account plan**: create `appreview@treidify.com` on production, verify it, approve it, grant Premium for
-90 days and load the sample account (More › Accounts › sample). This is a production account change, so it waits
-for Marek's go-ahead. Keep the password in the team password manager, not in the repository.
+## Reviewer account (App Review Information › Sign-in required)
+
+Uses only features that already exist on production, and no real customer data:
+
+1. On app.treidify.com, sign up with a mailbox Marek controls (for example `appreview@treidify.com`), name
+   "App Review", and verify the email. Keep the password in the team password manager, never in the repository.
+2. As the owner, open **Settings › Members**, find the account, choose **Approve and grant**, plan **Premium**,
+   duration **90 days** (extend before it lapses while the app is in review).
+3. Sign in to the app with it and tap **Explore with a sample account** on the dashboard. This adds the labelled
+   "Sample MT5 account" (login SAMPLE, broker "Sample broker", 140 example trades). Its rows are stored with
+   source `sample`, are always badged "Sample" and never count toward community verification. No broker
+   connection, no real money, no other customer's data.
+4. Optionally post one community idea from the account so the feed has the reviewer's own content.
+5. Put the email and password into App Store Connect › App Review Information only. In the notes, ask the reviewer
+   to test account deletion with a new account, so the review login keeps working.
+
+The complimentary grant does not hide purchases: an approved account can still buy a subscription in the sandbox
+(`canPurchase` in `/api/mobile/v1/billing`), so the reviewer can test StoreKit on the same login.
+
+## Subscription products (App Store Connect › Monetization › Subscriptions)
+
+Group **Treidify** (group display name "Treidify"). Premium is level 1 (highest), Essential level 2.
+
+| Product ID | Reference name | Duration | Price (USD) | Display name | Description (45 characters max) |
+| --- | --- | --- | --- | --- | --- |
+| `com.treidify.app.premium.monthly` | Premium Monthly | 1 month | 49.00 | Premium | Full AI coach, analysis, news and macro |
+| `com.treidify.app.premium.annual` | Premium Annual | 1 year | the price point just below 399.84 | Premium (yearly) | Full AI coach, analysis, news and macro |
+| `com.treidify.app.essential.monthly` | Essential Monthly | 1 month | 24.00 | Essential | Account analytics, health score, journal |
+| `com.treidify.app.essential.annual` | Essential Annual | 1 year | the price point just below 195.84 | Essential (yearly) | Account analytics, health score, journal |
+
+Prices are Marek's decision of 2 January 2027; any change needs his approval. The website offers a 3-day trial;
+an App Store introductory offer is not configured and would also need his approval. Each product needs a review
+screenshot of the Plan screen. The website's own payment integration is separate and is not changed by the app.
 
 ## Screenshots
 
@@ -132,9 +162,9 @@ Analytics, Community.
 ## Submission checklist
 
 Accounts and legal
-- [ ] Publish from the UP ROAS OÜ organization account; the seller name in App Store Connect must read UP ROAS OÜ.
-- [x] Privacy Policy, Terms and Subscription Terms name UP ROAS OÜ and cover Apple payments and push notifications.
-- [ ] Add UP ROAS OÜ's registry code and registered address to the Privacy Policy (Marek to supply).
+- [ ] Publish from the UProas OÜ organization account (conversion from Individual requested, awaiting Apple); the seller name must match the D-U-N-S record for registry code 14936308.
+- [x] Privacy Policy, Terms and Subscription Terms name UProas OÜ and cover Apple payments and push notifications.
+- [x] Privacy Policy and Terms give UProas OÜ's registry code 14936308 and address Katusepapi tn 4/1, 11412 Tallinn, Estonia.
 - [ ] Provider licences allow display in a mobile app (Twelve Data, Finnhub, MetaApi terms).
 - [ ] Paid Apps agreement, tax and banking active.
 

@@ -7,7 +7,7 @@ export default function Page() {
   return (
     <LegalPage
       title="Terms of Service"
-      intro="These terms are an agreement between you and UP ROAS OÜ, a private limited company registered in Estonia, which operates Treidify (treidify.com, app.treidify.com and the Treidify iOS app). They govern your use of Treidify. By creating an account you agree to them. Please read the Risk Disclosure as well: it is part of these terms."
+      intro="These terms are an agreement between you and UProas OÜ (registry code 14936308, Katusepapi tn 4/1, 11412 Tallinn, Estonia), which operates Treidify (treidify.com, app.treidify.com and the Treidify iOS app). They govern your use of Treidify. By creating an account you agree to them. Please read the Risk Disclosure as well: it is part of these terms."
       sections={[
         { heading: "The service", body: ["Treidify provides trading analytics, market information, educational analysis, AI-generated explanations and a community. Treidify does not execute trades, hold client money, manage accounts, provide signals or give personal investment advice. You are solely responsible for your trading decisions."] },
         { heading: "Eligibility and accounts", body: ["You must be at least 18 and able to form a binding contract. Keep your sign-in credentials secure and enable multi-factor authentication. You are responsible for activity on your account."] },
