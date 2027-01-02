@@ -119,7 +119,9 @@ jobs:
           # On a failed UI assertion Xcode attaches the app's element tree; print the relevant part.
           for f in screenshots/raw/*.txt; do
             [ -f "$f" ] || continue
-            echo "=== ATTACHMENT $f ==="; grep -n -B2 -A12 "SegmentedControl" "$f" | head -80 || true
+            grep -q "Calendar" "$f" || continue
+            echo "=== ATTACHMENT $f ==="; grep -n -B3 -A3 "Calendar\|Segmented\|Picker" "$f" | head -60 || true
+            break
           done
       - name: Print small copies of the screenshots (for review without downloading artifacts)
         if: always()
