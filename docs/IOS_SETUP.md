@@ -69,7 +69,7 @@ for someone who already pays through the App Store (so nobody pays twice). Readi
 a missing table never breaks access checks.
 
 **Before merging**
-1. Back up the production database: in Neon, create a branch from `main` named `pre-ios-0009` (Branches › New
+1. Back up the production database: in Neon, create a branch from the `production` branch named `pre-ios-0009` (done by Marek on 2 January 2027; Branches › New
    branch, "Current point in time"). This is an instant copy-on-write snapshot. Neon's point-in-time restore is a
    second safety net within your plan's history window.
 2. Check that Web CI and iOS CI are green on the PR.
@@ -81,7 +81,7 @@ a missing table never breaks access checks.
   commit on `main` when ready.
 - Database problem (unexpected): the new tables can be dropped without touching existing data:
   `DROP TABLE app_store_notification, app_store_subscription, push_device, user_block;` and
-  `DELETE FROM drizzle.__drizzle_migrations WHERE created_at = 1798890022622;` (the 0009 entry). As a last resort, restore from the `pre-ios-0009` branch.
+  `DELETE FROM drizzle.__drizzle_migrations WHERE created_at = 1798890022622;` (the 0009 entry). As a last resort, restore `production` from the `pre-ios-0009` branch (Neon: Branches › production › Restore, source pre-ios-0009).
 
 ## 4. Google Cloud (console.cloud.google.com › APIs & Services)
 
