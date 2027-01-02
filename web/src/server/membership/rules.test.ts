@@ -91,3 +91,23 @@ describe("canAct", () => {
     for (const a of ["suspend", "revoke", "delete", "end", "grant", "role"] as const) expect(canAct(owner, a, { id: "o", owner: true, role: null }).ok).toBe(false);
   });
 });
+
+describe("App Store subscriptions", () => {
+  const now = new Date("2027-01-10T00:00:00Z");
+  it("an active App Store subscription grants its plan without approval", () => {
+    expect(accessFor({ owner: false, status: "pending", grant: null, entitlement: null, appStore: { plan: "premium", status: "active", expiresAt: new Date("2027-02-01") }, now }))
+      .toMatchObject({ state: "active", allowed: true, plan: "premium", source: "app_store" });
+  });
+  it("grace period counts, billing retry and expiry do not", () => {
+    expect(accessFor({ owner: false, status: "pending", grant: null, entitlement: null, appStore: { plan: "essential", status: "grace", expiresAt: new Date("2027-01-15") }, now }).allowed).toBe(true);
+    expect(accessFor({ owner: false, status: "pending", grant: null, entitlement: null, appStore: { plan: "essential", status: "billing_retry", expiresAt: new Date("2027-01-15") }, now }).allowed).toBe(false);
+    expect(accessFor({ owner: false, status: "pending", grant: null, entitlement: null, appStore: { plan: "essential", status: "active", expiresAt: new Date("2027-01-09") }, now }).allowed).toBe(false);
+  });
+  it("suspension still wins over a paid App Store subscription", () => {
+    expect(accessFor({ owner: false, status: "suspended", grant: null, entitlement: null, appStore: { plan: "premium", status: "active", expiresAt: new Date("2027-02-01") }, now }).allowed).toBe(false);
+  });
+  it("the higher plan wins between Stripe and the App Store", () => {
+    const a = accessFor({ owner: false, status: "approved", grant: null, entitlement: { plan: "essential", source: "stripe", trialEndsAt: null, premiumUntil: new Date("2027-03-01") }, appStore: { plan: "premium", status: "active", expiresAt: new Date("2027-02-01") }, now });
+    expect(a).toMatchObject({ plan: "premium", source: "app_store" });
+  });
+});

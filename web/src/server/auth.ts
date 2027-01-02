@@ -2,16 +2,30 @@ import "server-only";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
-import { admin, multiSession, twoFactor, username } from "better-auth/plugins";
+import { admin, bearer, multiSession, twoFactor, username } from "better-auth/plugins";
 import { site } from "@/config/site";
 import { audit } from "./audit";
 import { db, schema } from "./db";
 import { actionEmail, sendEmail } from "./email";
 
+const list = (...v: (string | undefined)[]) => v.flatMap((x) => (x ?? "").split(",")).map((x) => x.trim()).filter(Boolean);
+
+/**
+ * Google: the web OAuth client signs people in on the website (code flow). The iOS app signs in natively and sends
+ * Google's ID token, whose audience is the iOS OAuth client, so both client ids are accepted for ID tokens. The first
+ * id is the web client, used for the redirect flow.
+ */
+const googleIds = list(process.env.GOOGLE_CLIENT_ID, process.env.GOOGLE_IOS_CLIENT_ID);
 const google = process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET
-  ? { clientId: process.env.GOOGLE_CLIENT_ID, clientSecret: process.env.GOOGLE_CLIENT_SECRET } : undefined;
+  ? { clientId: googleIds.length > 1 ? googleIds : googleIds[0]!, clientSecret: process.env.GOOGLE_CLIENT_SECRET, prompt: "select_account" as const } : undefined;
+
+/**
+ * Apple: APPLE_CLIENT_ID is the Services ID used by the website; APPLE_APP_BUNDLE_ID (com.treidify.app) is the
+ * audience of ID tokens from native Sign in with Apple. Both are accepted so the same Apple ID reaches the same
+ * Treidify account on the web and in the app. APPLE_CLIENT_SECRET is the ES256 client-secret JWT (see docs/IOS_SETUP.md).
+ */
 const apple = process.env.APPLE_CLIENT_ID && process.env.APPLE_CLIENT_SECRET
-  ? { clientId: process.env.APPLE_CLIENT_ID, clientSecret: process.env.APPLE_CLIENT_SECRET, appBundleIdentifier: process.env.APPLE_APP_BUNDLE_ID } : undefined;
+  ? { clientId: process.env.APPLE_CLIENT_ID, clientSecret: process.env.APPLE_CLIENT_SECRET, appBundleIdentifier: process.env.APPLE_APP_BUNDLE_ID, audience: list(process.env.APPLE_CLIENT_ID, process.env.APPLE_APP_BUNDLE_ID) } : undefined;
 
 export const enabledProviders = { google: Boolean(google), apple: Boolean(apple) };
 
@@ -96,6 +110,9 @@ export const auth = betterAuth({
     username({ minUsernameLength: 3, maxUsernameLength: 24 }),
     admin({ defaultRole: "user", adminRoles: ["admin"] }),
     multiSession({ maximumSessions: 5 }),
+    // The iOS app keeps its session token in the Keychain and sends it as "Authorization: Bearer". Sign-in responses
+    // carry the token in the set-auth-token header. Cookies keep working unchanged for the website.
+    bearer(),
     nextCookies(),
   ],
 });

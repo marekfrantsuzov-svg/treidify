@@ -9,8 +9,8 @@ export type Entitlement = typeof schema.entitlement.$inferSelect;
 
 export interface PlanState {
   plan: PlanId;
-  /** none: no plan · trial: legacy no-card trial (honoured until it ends) · stripe: subscription (incl. its card trial) · grant: given by an admin */
-  source: "none" | "trial" | "stripe" | "grant";
+  /** none: no plan · trial: legacy no-card trial (honoured until it ends) · stripe: subscription (incl. its card trial) · apple: App Store subscription · grant: given by an admin */
+  source: "none" | "trial" | "stripe" | "apple" | "grant";
   /** True while the person has never had a trial, so checkout may include the 3-day trial. */
   trialAvailable: boolean;
   trialEndsAt: Date | null;
@@ -52,10 +52,10 @@ export async function getPlanState(userId: string, now = new Date()): Promise<Pl
   const a = await memberAccess(userId);
   const base = planState(a.entitlement ?? undefined, now);
   const trialish = a.source === "trial" || a.source === "legacy_trial";
-  const trialEndsAt = trialish ? a.endsAt : a.source === "subscription" ? base.trialEndsAt : null;
+  const trialEndsAt = trialish ? a.endsAt : a.source === "subscription" ? base.trialEndsAt : a.source === "app_store" && a.appStore?.inTrial ? a.endsAt : null;
   return {
     plan: a.plan,
-    source: trialish ? "trial" : a.source === "subscription" ? "stripe" : a.source === "none" ? "none" : "grant",
+    source: trialish ? "trial" : a.source === "subscription" ? "stripe" : a.source === "app_store" ? "apple" : a.source === "none" ? "none" : "grant",
     trialAvailable: base.trialAvailable,
     trialEndsAt,
     trialRemainingMs: trialEndsAt ? Math.max(0, trialEndsAt.getTime() - now.getTime()) : 0,
