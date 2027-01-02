@@ -13,7 +13,7 @@ Everything here describes what the app actually does; keep it that way when edit
 **Support URL**: https://www.treidify.com/contact
 **Marketing URL**: https://www.treidify.com
 **Privacy Policy URL**: https://www.treidify.com/legal/privacy
-**Copyright**: 2027 [legal entity name, to confirm]
+**Copyright**: 2027 UP ROAS OÜ
 
 **Description**
 
@@ -132,9 +132,9 @@ Analytics, Community.
 ## Submission checklist
 
 Accounts and legal
-- [ ] Decide the publishing team (organization account recommended for a finance app) and the legal entity name.
-- [ ] Privacy Policy names the legal entity, address and contact (currently says "will be listed before launch"),
-      mentions Apple as payment processor for in-app subscriptions and Apple Push Notification service.
+- [ ] Publish from the UP ROAS OÜ organization account; the seller name in App Store Connect must read UP ROAS OÜ.
+- [x] Privacy Policy, Terms and Subscription Terms name UP ROAS OÜ and cover Apple payments and push notifications.
+- [ ] Add UP ROAS OÜ's registry code and registered address to the Privacy Policy (Marek to supply).
 - [ ] Provider licences allow display in a mobile app (Twelve Data, Finnhub, MetaApi terms).
 - [ ] Paid Apps agreement, tax and banking active.
 
