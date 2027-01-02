@@ -7,7 +7,7 @@ export default function Page() {
   return (
     <LegalPage
       title="Terms of Service"
-      intro="These terms govern your use of Treidify. By creating an account you agree to them. Please read the Risk Disclosure as well: it is part of these terms."
+      intro="These terms are an agreement between you and UProas OÜ (registry code 14936308, Katusepapi tn 4/1, 11412 Tallinn, Estonia), which operates Treidify (treidify.com, app.treidify.com and the Treidify iOS app). They govern your use of Treidify. By creating an account you agree to them. Please read the Risk Disclosure as well: it is part of these terms."
       sections={[
         { heading: "The service", body: ["Treidify provides trading analytics, market information, educational analysis, AI-generated explanations and a community. Treidify does not execute trades, hold client money, manage accounts, provide signals or give personal investment advice. You are solely responsible for your trading decisions."] },
         { heading: "Eligibility and accounts", body: ["You must be at least 18 and able to form a binding contract. Keep your sign-in credentials secure and enable multi-factor authentication. You are responsible for activity on your account."] },
@@ -23,7 +23,7 @@ export default function Page() {
         { heading: "Subscriptions", body: ["Paid plans are governed by the Subscription Terms."] },
         { heading: "Disclaimers and liability", body: ["The service is provided \"as is\". To the extent permitted by law, Treidify is not liable for trading losses or for indirect or consequential loss. Nothing in these terms limits liability that cannot be limited by law, including your statutory rights as a consumer."] },
         { heading: "Changes and termination", body: ["We may update these terms with notice. You may close your account at any time from Settings."] },
-        { heading: "Governing law", body: ["The governing law and courts will be stated here once Treidify's operating entity is confirmed, without removing mandatory consumer protections of your country of residence."] },
+        { heading: "Governing law", body: ["These terms are governed by the laws of the Republic of Estonia. This does not remove the mandatory consumer protections of your country of residence, and as a consumer you may also bring proceedings in the courts of your country of residence."] },
       ]}
     />
   );

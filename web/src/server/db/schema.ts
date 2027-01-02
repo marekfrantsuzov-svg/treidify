@@ -740,3 +740,62 @@ export const feedback = pgTable("feedback", {
   check("feedback_category_ck", sql`${t.category} in ('bug','feature','general')`),
   check("feedback_status_ck", sql`${t.status} in ('new','reviewing','resolved')`),
 ]);
+
+/* ───────────────────────── iOS app: App Store purchases, push devices, blocking ───────────────────────── */
+
+/**
+ * One row per App Store subscription (originalTransactionId), bound to exactly one Treidify user. The binding is what
+ * prevents one Apple ID's purchase from unlocking several Treidify accounts: a second account that presents the same
+ * originalTransactionId is refused. Written only after the signed transaction is verified against Apple's root CA.
+ */
+export const appStoreSubscription = pgTable("app_store_subscription", {
+  originalTransactionId: text("original_transaction_id").primaryKey(),
+  userId: text("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+  productId: text("product_id").notNull(),
+  plan: text("plan").notNull(), // essential | premium
+  interval: text("interval").notNull(), // monthly | annual
+  environment: text("environment").notNull(), // Production | Sandbox | Xcode
+  status: text("status").notNull(), // active | grace | billing_retry | expired | revoked | refunded
+  latestTransactionId: text("latest_transaction_id"),
+  expiresAt: ts("expires_at"),
+  autoRenew: boolean("auto_renew").notNull().default(true),
+  inTrial: boolean("in_trial").notNull().default(false),
+  revokedAt: ts("revoked_at"),
+  lastNotificationType: text("last_notification_type"),
+  createdAt: created(),
+  updatedAt: updated(),
+}, (t) => [
+  index("app_store_subscription_user_idx").on(t.userId),
+  check("app_store_subscription_plan_ck", sql`${t.plan} in ('essential','premium')`),
+]);
+
+/** Processed App Store Server Notifications (notificationUUID), so a retried notification is applied once. */
+export const appStoreNotification = pgTable("app_store_notification", {
+  notificationUuid: text("notification_uuid").primaryKey(),
+  type: text("type").notNull(),
+  subtype: text("subtype"),
+  originalTransactionId: text("original_transaction_id"),
+  environment: text("environment"),
+  receivedAt: ts("received_at").notNull().defaultNow(),
+});
+
+/** APNs device tokens for push notifications. A token belongs to the last user who registered it. */
+export const pushDevice = pgTable("push_device", {
+  token: text("token").primaryKey(),
+  userId: text("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+  platform: text("platform").notNull().default("ios"),
+  environment: text("environment").notNull().default("production"), // production | sandbox
+  appVersion: text("app_version"),
+  locale: text("locale"),
+  timezone: text("timezone"),
+  createdAt: created(),
+  updatedAt: updated(),
+  lastFailureAt: ts("last_failure_at"),
+}, (t) => [index("push_device_user_idx").on(t.userId)]);
+
+/** Community blocks: the blocker never sees the blocked person's posts or replies again (App Store guideline 1.2). */
+export const userBlock = pgTable("user_block", {
+  blockerId: text("blocker_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+  blockedId: text("blocked_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+  createdAt: created(),
+}, (t) => [primaryKey({ columns: [t.blockerId, t.blockedId] }), index("user_block_blocked_idx").on(t.blockedId)]);

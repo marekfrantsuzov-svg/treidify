@@ -1,139 +1,83 @@
 import SwiftUI
 import UIKit
-import TreidifyCore
 
-/// Treidify colour tokens. Every token is defined separately for light and dark
-/// appearance (the two modes are designed, not inverted). Text tokens meet
-/// WCAG AA contrast (≥ 4.5:1) against their own mode's background.
+/// Treidify brand tokens, taken from the website (web/src/app/globals.css): Galactic Violet #533FF5, Bubblegum Pink
+/// #ED74CE, electric-blue ice accent, deep charcoal/black backgrounds. Dark is the default look, as on the web.
+/// Green and red are reserved for profit/loss and bullish/bearish, never decoration.
 enum Theme {
-    // MARK: Backgrounds
-    static let backgroundTop = Color(light: Color(hex: 0xF4F7FC), dark: Color(hex: 0x0A1020))
-    static let backgroundBottom = Color(light: Color(hex: 0xE6ECF5), dark: Color(hex: 0x03050A))
-    static let ambientGlow = Color(light: Color(hex: 0xB9CCEA).opacity(0.45), dark: Color(hex: 0x3A5A8C).opacity(0.22))
-    static let ambientGlowSecondary = Color(light: Color(hex: 0xD9E3F2).opacity(0.55), dark: Color(hex: 0x1A2740).opacity(0.35))
+    // Backgrounds
+    static let bg0 = Color(light: Color(hex: 0xF0F0F0), dark: Color(hex: 0x0B0A10))
+    static let bg1 = Color(light: Color(hex: 0xEBE8F1), dark: Color(hex: 0x060509))
+    static let glowA = Color(light: Color(hex: 0x533FF5, opacity: 0.13), dark: Color(hex: 0x533FF5, opacity: 0.26))
+    static let glowB = Color(light: Color(hex: 0xED74CE, opacity: 0.14), dark: Color(hex: 0xED74CE, opacity: 0.11))
+    static let glowIce = Color(light: Color(hex: 0x3B82FF, opacity: 0.08), dark: Color(hex: 0x3B82FF, opacity: 0.10))
 
-    // MARK: Surfaces
-    /// Tint layered over the system material to give the "smoked" (dark) or
-    /// "ice" (light) glass character.
-    static let surfaceTint = Color(light: Color.white.opacity(0.62), dark: Color(hex: 0x0C1322).opacity(0.62))
-    /// Used instead of material when Reduce Transparency is on.
-    static let surfaceOpaque = Color(light: Color(hex: 0xFFFFFF), dark: Color(hex: 0x0E1524))
-    static let surfaceInset = Color(light: Color(hex: 0x0A1F44).opacity(0.04), dark: Color.white.opacity(0.05))
-    static let hairline = Color(light: Color(hex: 0x0A1F44).opacity(0.09), dark: Color.white.opacity(0.09))
-    /// Top-edge reflection on glass surfaces.
-    static let reflection = Color(light: Color.white.opacity(0.95), dark: Color.white.opacity(0.20))
-    static let shadow = Color(light: Color(hex: 0x1B3A6B).opacity(0.10), dark: Color.black.opacity(0.50))
+    // Surfaces
+    static let surface = Color(light: Color.white.opacity(0.78), dark: Color(hex: 0x14121B, opacity: 0.86))
+    static let surfaceTop = Color(light: Color.white.opacity(0.94), dark: Color(hex: 0x221F2C, opacity: 0.86))
+    static let surfaceInset = Color(light: Color(hex: 0xF3F1F8, opacity: 0.9), dark: Color.white.opacity(0.04))
+    static let border = Color(light: Color(hex: 0x28185A, opacity: 0.08), dark: Color.white.opacity(0.07))
+    static let borderStrong = Color(light: Color(hex: 0x28185A, opacity: 0.14), dark: Color.white.opacity(0.13))
+    static let edge = Color(light: Color.white, dark: Color.white.opacity(0.07))
 
-    // MARK: Text
-    static let textPrimary = Color(light: Color(hex: 0x0A1426), dark: Color(hex: 0xF2F6FC))
-    static let textSecondary = Color(light: Color(hex: 0x3F4D66), dark: Color(hex: 0xB0BDD3))
-    static let textTertiary = Color(light: Color(hex: 0x5B6880), dark: Color(hex: 0x8291AB))
+    // Text
+    static let text = Color(light: Color(hex: 0x121019), dark: Color(hex: 0xF5F4F8))
+    static let text2 = Color(light: Color(hex: 0x484456), dark: Color(hex: 0xB9B5C6))
+    static let text3 = Color(light: Color(hex: 0x6F6A80), dark: Color(hex: 0x8A8599))
 
-    // MARK: Semantic
-    static let accent = Color(light: Color(hex: 0x1F6BF0), dark: Color(hex: 0x3B82FF))
-    static let accentSoft = Color(light: Color(hex: 0x1F6BF0).opacity(0.10), dark: Color(hex: 0x3B82FF).opacity(0.18))
-    static let silver = Color(light: Color(hex: 0x8A97AD), dark: Color(hex: 0xC7D0DD))
-    static let bullish = Color(light: Color(hex: 0x0E8F4E), dark: Color(hex: 0x2FD27A))
-    static let bearish = Color(light: Color(hex: 0xD12F3C), dark: Color(hex: 0xFF5A66))
-    static let neutral = Color(light: Color(hex: 0x5B6880), dark: Color(hex: 0x9AA8BF))
-    static let warning = Color(light: Color(hex: 0x9A5B00), dark: Color(hex: 0xFFC14D))
+    // Brand
+    static let violet = Color(hex: 0x533FF5)
+    static let pink = Color(hex: 0xED74CE)
+    static let accent = Color(light: Color(hex: 0x533FF5), dark: Color(hex: 0x8B7BFF))
+    static let accent2 = Color(light: Color(hex: 0xED74CE), dark: Color(hex: 0xF08AD8))
+    static let ice = Color(light: Color(hex: 0x3B6BFF), dark: Color(hex: 0x6EA8FF))
+    static let accentSoft = Color(light: Color(hex: 0x533FF5, opacity: 0.09), dark: Color(hex: 0x8B7BFF, opacity: 0.16))
+    static let gradient = LinearGradient(colors: [Color(hex: 0x4A36F0), Color(hex: 0x6D4DF7), Color(hex: 0xB45FE0), Color(hex: 0xED74CE)], startPoint: .leading, endPoint: .trailing)
 
-    // MARK: Instruments
-    /// Instrument marks (not the Treidify logo): a gold coin for XAUUSD and a
-    /// green dollar coin for DXY.
-    static let gold = Color(light: Color(hex: 0xC9921E), dark: Color(hex: 0xE7B04A))
-    static let goldDeep = Color(light: Color(hex: 0x9A6A0E), dark: Color(hex: 0xB07A1C))
-    static let dollar = Color(light: Color(hex: 0x14935A), dark: Color(hex: 0x2FBF71))
-    static let dollarDeep = Color(light: Color(hex: 0x0B6B40), dark: Color(hex: 0x17804A))
+    // Semantic
+    static let up = Color(light: Color(hex: 0x12A36D), dark: Color(hex: 0x2FD08E))
+    static let down = Color(light: Color(hex: 0xE0394A), dark: Color(hex: 0xFF5D6C))
+    static let upSoft = Color(light: Color(hex: 0x12A36D, opacity: 0.11), dark: Color(hex: 0x2FD08E, opacity: 0.13))
+    static let downSoft = Color(light: Color(hex: 0xE0394A, opacity: 0.09), dark: Color(hex: 0xFF5D6C, opacity: 0.13))
+    static let warn = Color(light: Color(hex: 0xB7791F), dark: Color(hex: 0xF5B44A))
+    static let warnSoft = Color(light: Color(hex: 0xD6901E, opacity: 0.13), dark: Color(hex: 0xF5B44A, opacity: 0.14))
+    static let grid = Color(light: Color(hex: 0x28185A, opacity: 0.06), dark: Color.white.opacity(0.055))
+
+    static func pnl(_ v: Double?) -> Color { guard let v else { return text2 }; return v > 0 ? up : v < 0 ? down : text2 }
+    static func bias(_ b: String?) -> Color { b == "bullish" ? up : b == "bearish" ? down : text2 }
+}
+
+enum Space {
+    static let xs: CGFloat = 6
+    static let s: CGFloat = 10
+    static let m: CGFloat = 16
+    static let l: CGFloat = 22
+    static let xl: CGFloat = 30
+    static let screen: CGFloat = 16
+}
+
+enum Radius {
+    static let card: CGFloat = 22
+    static let inner: CGFloat = 14
+    static let pill: CGFloat = 999
 }
 
 extension Color {
     init(hex: UInt32, opacity: Double = 1) {
-        self.init(.sRGB,
-                  red: Double((hex >> 16) & 0xFF) / 255,
-                  green: Double((hex >> 8) & 0xFF) / 255,
-                  blue: Double(hex & 0xFF) / 255,
-                  opacity: opacity)
+        self.init(.sRGB, red: Double((hex >> 16) & 0xFF) / 255, green: Double((hex >> 8) & 0xFF) / 255, blue: Double(hex & 0xFF) / 255, opacity: opacity)
     }
 
-    /// A colour that resolves per appearance (and follows `preferredColorScheme`).
     init(light: Color, dark: Color) {
-        self.init(uiColor: UIColor { traits in
-            traits.userInterfaceStyle == .dark ? UIColor(dark) : UIColor(light)
-        })
+        self.init(uiColor: UIColor { $0.userInterfaceStyle == .dark ? UIColor(dark) : UIColor(light) })
     }
-}
-
-enum Spacing {
-    static let xxs: CGFloat = 4
-    static let xs: CGFloat = 8
-    static let s: CGFloat = 12
-    static let m: CGFloat = 16
-    static let l: CGFloat = 20
-    static let xl: CGFloat = 28
-    static let screenHorizontal: CGFloat = 16
-}
-
-enum Radius {
-    static let card: CGFloat = 26
-    static let inner: CGFloat = 16
-    static let chip: CGFloat = 10
-    static let control: CGFloat = 12
 }
 
 extension Font {
-    // All styles are Dynamic Type text styles, so they scale with the user's setting.
-    static let tdDisplay = Font.system(.largeTitle, design: .default, weight: .bold)
-    static let tdTitle = Font.system(.title2, design: .default, weight: .semibold)
-    static let tdSectionTitle = Font.system(.headline, design: .default, weight: .semibold)
-    static let tdBody = Font.system(.body)
-    static let tdCallout = Font.system(.callout)
-    static let tdFootnote = Font.system(.footnote)
-    static let tdCaption = Font.system(.caption, design: .default, weight: .medium)
-    static let tdHeroNumber = Font.system(.largeTitle, design: .rounded, weight: .semibold).monospacedDigit()
-    static let tdNumericLarge = Font.system(.title2, design: .rounded, weight: .semibold).monospacedDigit()
-    static let tdNumeric = Font.system(.body, design: .rounded, weight: .semibold).monospacedDigit()
-    static let tdNumericSmall = Font.system(.footnote, design: .rounded, weight: .medium).monospacedDigit()
-}
-
-extension MarketBias {
-    var color: Color {
-        switch self {
-        case .bullish: Theme.bullish
-        case .bearish: Theme.bearish
-        case .neutral: Theme.neutral
-        case .insufficientData: Theme.textTertiary
-        }
-    }
-
-    var symbolName: String {
-        switch self {
-        case .bullish: "arrow.up.right"
-        case .bearish: "arrow.down.right"
-        case .neutral: "arrow.right"
-        case .insufficientData: "questionmark"
-        }
-    }
-}
-
-extension ImpactDirection {
-    var color: Color {
-        switch self {
-        case .bullish: Theme.bullish
-        case .bearish: Theme.bearish
-        case .mixed: Theme.warning
-        case .uncertain: Theme.neutral
-        }
-    }
-}
-
-extension DataFreshness {
-    var color: Color {
-        switch self {
-        case .live: Theme.bullish
-        case .delayed, .marketClosed: Theme.warning
-        case .loading: Theme.textTertiary
-        case .stale, .unavailable, .error: Theme.bearish
-        }
-    }
+    /// Inter on the web; SF Pro on iPhone reads the same at these sizes and scales with Dynamic Type.
+    static let tTitle = Font.system(.title2, design: .default).weight(.semibold)
+    static let tHeadline = Font.system(.headline, design: .default).weight(.semibold)
+    static let tBody = Font.system(.subheadline)
+    static let tCaption = Font.system(.caption)
+    static let tFigure = Font.system(.title, design: .rounded).weight(.semibold).monospacedDigit()
+    static let tFigureSmall = Font.system(.headline, design: .rounded).weight(.semibold).monospacedDigit()
 }

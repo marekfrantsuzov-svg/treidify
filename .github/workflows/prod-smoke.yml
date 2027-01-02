@@ -17,7 +17,7 @@ jobs:
       - name: Health and pages
         run: |
           set +e
-          for u in https://app.treidify.com/api/health https://treidify.com/ https://www.treidify.com/ https://app.treidify.com/login https://app.treidify.com/api/market/candles?symbol=XAUUSD\&tf=1H; do
+          for u in https://app.treidify.com/api/health https://treidify.com/ https://www.treidify.com/ https://app.treidify.com/login https://app.treidify.com/api/market/candles?symbol=XAUUSD\&tf=1H https://app.treidify.com/api/mobile/v1/me https://app.treidify.com/.well-known/apple-app-site-association; do
             code=$(curl -s -o /tmp/body -w '%{http_code}' -m 30 -L "$u")
             echo "== $u -> $code"
             case "$u" in *api/health*) cat /tmp/body; echo;; esac

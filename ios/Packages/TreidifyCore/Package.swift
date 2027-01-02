@@ -1,27 +1,15 @@
 // swift-tools-version: 5.10
-// TreidifyCore: platform-independent domain logic for Treidify.
-// No UIKit/SwiftUI imports are allowed here so the package builds and tests on
-// macOS, iOS and Linux (CI) alike.
+// TreidifyCore: the iOS app's API contract (Codable models), errors, deep links, formatting and validation.
+// No UIKit/SwiftUI imports, so it builds and tests on macOS, iOS and Linux alike. The decoding tests run against
+// JSON captured from the real Treidify server (Tests/TreidifyCoreTests/Fixtures).
 import PackageDescription
 
 let package = Package(
     name: "TreidifyCore",
-    platforms: [
-        .iOS(.v17),
-        .macCatalyst(.v17),
-        .macOS(.v14)
-    ],
-    products: [
-        .library(name: "TreidifyCore", targets: ["TreidifyCore"])
-    ],
+    platforms: [.iOS(.v17), .macOS(.v14)],
+    products: [.library(name: "TreidifyCore", targets: ["TreidifyCore"])],
     targets: [
-        .target(
-            name: "TreidifyCore",
-            swiftSettings: [.enableExperimentalFeature("StrictConcurrency")]
-        ),
-        .testTarget(
-            name: "TreidifyCoreTests",
-            dependencies: ["TreidifyCore"]
-        )
+        .target(name: "TreidifyCore"),
+        .testTarget(name: "TreidifyCoreTests", dependencies: ["TreidifyCore"], resources: [.copy("Fixtures")]),
     ]
 )
