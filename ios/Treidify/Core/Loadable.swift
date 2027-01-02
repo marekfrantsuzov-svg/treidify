@@ -38,7 +38,13 @@ struct LoadableView<T, Content: View, Placeholder: View>: View {
 
     var body: some View {
         switch state {
-        case .idle, .loading: placeholder()
+        case .idle:
+            // A load that was cancelled (the screen appeared during a transition) starts again by itself.
+            placeholder().task {
+                try? await Task.sleep(for: .milliseconds(350))
+                if !Task.isCancelled { await retry() }
+            }
+        case .loading: placeholder()
         case .failed(let e): ErrorStateView(error: e) { Task { await retry() } }
         case .loaded(let v, let refreshError):
             if let refreshError { StaleBanner(error: refreshError) }

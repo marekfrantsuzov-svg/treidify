@@ -157,7 +157,8 @@ struct CalendarView: View {
                 SourceLine(source: c.vendor, time: c.fetchedAt)
             }
         }
-        .task(id: weekOffset) { await load() }
+        .task { await load() }
+        .onChange(of: weekOffset) { Task { await load() } }
     }
 
     private var range: (Date, Date) {

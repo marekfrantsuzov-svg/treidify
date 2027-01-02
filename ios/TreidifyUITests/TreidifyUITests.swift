@@ -61,9 +61,9 @@ final class TreidifyUITests: XCTestCase {
 
         tabs.buttons["News"].tap(); sleep(4)
         shot(app, "06-news")
-        app.segmentedControls.buttons["Calendar"].tap(); sleep(4)
+        segment(app, "Calendar"); sleep(4)
         shot(app, "07-calendar")
-        app.segmentedControls.buttons["Macro"].tap(); sleep(5)
+        segment(app, "Macro"); sleep(5)
         shot(app, "08-macro")
 
         tabs.buttons["AI Coach"].tap(); sleep(5)
@@ -77,8 +77,15 @@ final class TreidifyUITests: XCTestCase {
         app.buttons["Plan and billing"].tap(); sleep(4)
         shot(app, "12-plan")
         app.navigationBars.buttons.firstMatch.tap()
-        app.buttons["Delete account"].tap(); sleep(2)
+        let delete = app.buttons["Delete account"]
+        for _ in 0..<4 where !delete.isHittable { app.swipeUp() }
+        delete.tap(); sleep(2)
         shot(app, "13-delete-account")
+    }
+
+    private func segment(_ app: XCUIApplication, _ name: String) {
+        let s = app.segmentedControls.buttons[name]
+        if s.waitForExistence(timeout: 3) { s.tap() } else { app.buttons[name].firstMatch.tap() }
     }
 
     private func shot(_ app: XCUIApplication, _ name: String) {

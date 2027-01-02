@@ -21,7 +21,8 @@ struct PerformanceView: View {
             RiskFootnote()
         }
         .screen("Analytics", large: false)
-        .task(id: "\(app.accountId ?? "")|\(app.period)") { await load() }
+        .task { await load() }
+        .onChange(of: "\(app.accountId ?? "")|\(app.period)") { Task { await load() } }
     }
 
     private func load() async { await $state.run { try await APIClient.shared.send(API.performance(account: app.accountId, period: app.period), as: PerformanceResponse.self) } }
@@ -98,7 +99,8 @@ struct JournalView: View {
             }
         }
         .screen("Journal", large: false)
-        .task(id: app.accountId) { await load(reset: true) }
+        .task { await load(reset: true) }
+        .onChange(of: app.accountId) { Task { await load(reset: true) } }
     }
 
     private func load(reset: Bool) async {

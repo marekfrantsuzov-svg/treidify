@@ -105,7 +105,7 @@ struct InstrumentDetailView: View {
         }
         .screen(symbol, large: false)
         .task { await loadAll() }
-        .task(id: tf) { await loadCandles() }
+        .onChange(of: tf) { Task { await loadCandles() } }
     }
 
     private func loadAll() async { async let a: () = loadIntel(); async let b: () = loadCandles(); _ = await (a, b) }
@@ -128,7 +128,8 @@ struct InstrumentDetailView: View {
         Card {
             PillPicker(options: [("5M", "5M"), ("15M", "15M"), ("1H", "1H"), ("4H", "4H"), ("1D", "1D")], selection: $tf)
             switch series {
-            case .idle, .loading: Skeleton(height: 260)
+            case .idle: Skeleton(height: 260).task { try? await Task.sleep(for: .milliseconds(350)); if !Task.isCancelled { await loadCandles() } }
+            case .loading: Skeleton(height: 260)
             case .failed(let e): ErrorStateView(error: e) { Task { await loadCandles() } }
             case .loaded(let s, let err):
                 if let err { StaleBanner(error: err) }

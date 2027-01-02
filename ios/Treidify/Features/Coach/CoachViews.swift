@@ -41,7 +41,8 @@ struct CoachView: View {
             RiskFootnote()
         }
         .screen("AI Coach")
-        .task(id: app.accountId) { await load() }
+        .task { await load() }
+        .onChange(of: app.accountId) { Task { await load() } }
         .alert("Allow AI features?", isPresented: Binding(get: { askConsent != nil }, set: { if !$0 { askConsent = nil } })) {
             Button("Allow") { let p = askConsent; Task { try? await app.updateProfile(["aiConsent": true]); if let p { generate(p) } } }
             Button("Not now", role: .cancel) {}

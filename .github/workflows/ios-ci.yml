@@ -131,9 +131,13 @@ jobs:
               echo "could not convert $f"
             fi
           done
-      - name: Server log on failure
+      - name: Server and app logs on failure
         if: failure()
-        run: tail -200 /tmp/next-dev.log || true
+        run: |
+          tail -200 /tmp/next-dev.log || true
+          echo "---- app API log (Simulator) ----"
+          xcrun simctl spawn "${{ steps.sim.outputs.udid }}" log show --last 40m --info --debug --style compact \
+            --predicate 'subsystem == "com.treidify.app"' | tail -300 || true
       - name: Upload logs, test results and screenshots
         if: always()
         uses: actions/upload-artifact@v4

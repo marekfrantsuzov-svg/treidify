@@ -38,7 +38,8 @@ struct DashboardView: View {
                 .accessibilityLabel(unread > 0 ? "Notifications, \(unread) unread" : "Notifications")
             }
         }
-        .task(id: "\(app.accountId ?? "")|\(app.period)") { await load() }
+        .task { await load() }
+        .onChange(of: "\(app.accountId ?? "")|\(app.period)") { Task { await load() } }
         .onChange(of: app.network.reconnects) { Task { await load() } }
     }
 

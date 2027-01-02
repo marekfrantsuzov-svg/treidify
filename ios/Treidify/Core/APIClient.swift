@@ -1,4 +1,5 @@
 import Foundation
+import os
 import TreidifyCore
 
 /// Talks to app.treidify.com. Data requests use an ephemeral session with no cookies and the Keychain token as a
@@ -6,6 +7,7 @@ import TreidifyCore
 /// the set-auth-token header is then stored. A 401 signs the app out.
 final class APIClient: @unchecked Sendable {
     static let shared = APIClient()
+    private let log = Logger(subsystem: "com.treidify.app", category: "api")
 
     private let data: URLSession
     private(set) var auth: URLSession
@@ -77,9 +79,12 @@ final class APIClient: @unchecked Sendable {
     func raw(_ e: Endpoint, session: URLSession? = nil, authenticated: Bool = true) async throws -> (Data, HTTPURLResponse) {
         let req = request(e, authenticated: authenticated)
         let result: (Data, URLResponse)
+        log.debug("→ \(e.method.rawValue, privacy: .public) \(e.path, privacy: .public)")
         do { result = try await (session ?? data).data(for: req) }
-        catch let u as URLError where u.code == .cancelled { throw CancellationError() }
-        catch let u as URLError { throw APIError.from(urlError: u) }
+        catch let u as URLError where u.code == .cancelled { log.debug("✕ cancelled \(e.path, privacy: .public)"); throw CancellationError() }
+        catch let u as URLError { log.error("✕ \(e.path, privacy: .public) \(u.code.rawValue)"); throw APIError.from(urlError: u) }
+        catch { log.error("✕ \(e.path, privacy: .public) \(String(describing: error), privacy: .public)"); throw error }
+        log.debug("← \((result.1 as? HTTPURLResponse)?.statusCode ?? 0) \(e.path, privacy: .public)")
         guard let http = result.1 as? HTTPURLResponse else { throw APIError.transport("No response.") }
         guard (200..<300).contains(http.statusCode) else {
             let err = APIError.from(status: http.statusCode, data: result.0)
