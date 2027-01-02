@@ -116,6 +116,11 @@ jobs:
                   shutil.copy(os.path.join(raw, a["exportedFileName"]), os.path.join("screenshots", base + ".png"))
           PY
           ls -la screenshots
+          # On a failed UI assertion Xcode attaches the app's element tree; print the relevant part.
+          for f in screenshots/raw/*.txt; do
+            [ -f "$f" ] || continue
+            echo "=== ATTACHMENT $f ==="; grep -n -B2 -A12 "SegmentedControl" "$f" | head -80 || true
+          done
       - name: Print small copies of the screenshots (for review without downloading artifacts)
         if: always()
         working-directory: ios/screenshots
