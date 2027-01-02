@@ -14,10 +14,12 @@ export type MemberRole = "member" | "admin";
 export type GrantKind = "trial" | "complimentary";
 export type GrantPlan = "essential" | "premium";
 export type AccessState = "owner" | "active" | "pending" | "expired" | "suspended" | "revoked";
-export type AccessSource = "owner" | "trial" | "complimentary" | "subscription" | "legacy_trial" | "none";
+export type AccessSource = "owner" | "trial" | "complimentary" | "subscription" | "app_store" | "legacy_trial" | "none";
 
 export interface GrantLike { kind: string; plan: string; startsAt: Date; endsAt: Date | null; endedAt: Date | null }
 export interface EntitlementLike { plan: string; source: string; trialEndsAt: Date | null; premiumUntil: Date | null }
+/** A verified App Store subscription (app_store_subscription row). */
+export interface AppStoreLike { plan: string; status: string; expiresAt: Date | null }
 
 export interface AccessInput {
   owner: boolean;
@@ -25,6 +27,8 @@ export interface AccessInput {
   /** The newest grant that has not been ended by an admin (endedAt null), if any. */
   grant: GrantLike | null;
   entitlement: EntitlementLike | null;
+  /** The user's best verified App Store subscription, if any. */
+  appStore?: AppStoreLike | null;
   now?: Date;
 }
 
@@ -48,6 +52,11 @@ export function subscriptionActive(e: EntitlementLike | null | undefined, now = 
   return !!e && e.source === "stripe" && !!e.premiumUntil && e.premiumUntil > now && (e.plan === "essential" || e.plan === "premium");
 }
 
+/** Active or in Apple's billing grace period (expiresAt then holds the grace end), and not yet past it. */
+export function appStoreActive(a: AppStoreLike | null | undefined, now = new Date()): a is AppStoreLike {
+  return !!a && (a.status === "active" || a.status === "grace") && !!a.expiresAt && a.expiresAt > now && (a.plan === "essential" || a.plan === "premium");
+}
+
 export function accessFor(i: AccessInput): Access {
   const now = i.now ?? new Date();
   const none = (state: AccessState): Access => ({ state, allowed: false, plan: "free", source: "none", endsAt: null });
@@ -59,6 +68,8 @@ export function accessFor(i: AccessInput): Access {
   const consider = (a: Access) => { if (!best || RANK[a.plan] > RANK[best.plan]) best = a; };
   // A paid subscription counts on its own (a future public flow), independent of manual approval.
   if (subscriptionActive(i.entitlement, now)) consider({ state: "active", allowed: true, plan: i.entitlement!.plan as GrantPlan, source: "subscription", endsAt: i.entitlement!.premiumUntil });
+  // An App Store subscription counts exactly like a Stripe one: same plans, same features, no approval needed.
+  if (appStoreActive(i.appStore, now)) consider({ state: "active", allowed: true, plan: i.appStore!.plan as GrantPlan, source: "app_store", endsAt: i.appStore!.expiresAt });
   if (i.status === "approved") {
     if (grantActive(i.grant, now)) consider({ state: "active", allowed: true, plan: i.grant.plan as GrantPlan, source: i.grant.kind === "trial" ? "trial" : "complimentary", endsAt: i.grant.endsAt });
     const e = i.entitlement;
@@ -123,5 +134,5 @@ export const stateLabel: Record<AccessState, string> = {
   owner: "Owner", active: "Active", pending: "Pending approval", expired: "Expired", suspended: "Suspended", revoked: "Access revoked",
 };
 export const sourceLabel: Record<AccessSource, string> = {
-  owner: "Owner", trial: "Free trial", complimentary: "Complimentary", subscription: "Paid subscription", legacy_trial: "Trial", none: "None",
+  owner: "Owner", trial: "Free trial", complimentary: "Complimentary", subscription: "Paid subscription", app_store: "App Store subscription", legacy_trial: "Trial", none: "None",
 };

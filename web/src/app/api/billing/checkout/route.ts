@@ -5,6 +5,7 @@ import { createCheckout, StripeError } from "@/server/billing/stripe";
 import { getPlanState } from "@/server/entitlements";
 import { memberAccess } from "@/server/membership/access";
 import { getSession } from "@/server/session";
+import { hasActiveAppStore } from "@/server/appstore/service";
 
 const Body = z.object({ plan: z.enum(["essential", "premium"]), interval: z.enum(["monthly", "annual"]) });
 
@@ -22,6 +23,7 @@ export async function POST(req: Request) {
     if (!a.owner && a.status !== "approved") return NextResponse.json({ error: "Subscriptions open soon. We'll email you when your place is ready." }, { status: 403 });
   }
   const plan = await getPlanState(s.user.id);
+  if (plan.source === "apple" || (await hasActiveAppStore(s.user.id))) return NextResponse.json({ error: "You already subscribe through the App Store on your iPhone. Manage or cancel it in iPhone Settings › Apple ID › Subscriptions." }, { status: 409 });
   if (plan.source === "stripe") return NextResponse.json({ error: "You already have a subscription. Change it from Manage billing." }, { status: 409 });
   try {
     const url = await createCheckout({ id: s.user.id, email: s.user.email, name: s.user.name }, b.data.plan, b.data.interval, plan.trialAvailable, new URL(req.url).origin);

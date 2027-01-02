@@ -9,13 +9,13 @@ export default function Page() {
       title="Privacy Policy"
       intro="Treidify handles financial data, so privacy is designed in, not added on. This policy explains what we collect, why, how long we keep it and the rights you have, including under the EU and UK GDPR."
       sections={[
-        { heading: "Who we are", body: ["Treidify (\"we\") is the controller of personal data processed through treidify.com and the Treidify apps. Our legal entity name, registered address and data-protection contact will be listed here before launch."] },
+        { heading: "Who we are", body: ["Treidify is operated by UP ROAS OÜ, a private limited company registered in Estonia (\"UP ROAS\", \"we\"). UP ROAS OÜ is the controller of personal data processed through treidify.com, app.treidify.com and the Treidify iOS app. For privacy questions or to exercise your rights, contact us through the Contact page or from Settings in the app."] },
         { heading: "Data we collect", body: [[
           "Account data: email address, display name, @username, profile picture, country (optional), experience level, followed instruments, time zone and preferences.",
           "Sign-in data: identifiers from Sign in with Apple or Google, hashed passwords for email sign-in, multi-factor settings, session and device information.",
           "Trading-account data you connect: account number, broker server, currency, balance, equity, margin, positions, orders, deals, deposits and withdrawals, commissions and swaps. We never collect your trading (master) password.",
           "Content you create: journal notes, tags, rulebook, chart uploads, community posts, comments and reactions.",
-          "Billing data: subscription status and invoices. Card details are handled by Stripe and never reach our servers.",
+          "Billing data: subscription status and invoices. Card details are handled by Stripe and never reach our servers. For subscriptions bought in the iOS app, Apple processes the payment; we receive only the signed transaction record (product, dates, status and an anonymous account token) needed to unlock your plan.",
           "Usage data: security logs and, only with your consent, aggregated analytics.",
         ]] },
         { heading: "Why we use it (lawful bases)", body: [[
@@ -26,7 +26,7 @@ export default function Page() {
           "Analytics cookies or scripts (consent).",
         ]] },
         { heading: "AI processing", body: ["When you use AI features, the minimum necessary computed data (for example metrics and observations, or the chart image you upload) is sent to our AI provider under a data-processing agreement that prohibits training on your data. Raw broker credentials are never sent. You can switch AI explanations off in Settings."] },
-        { heading: "Who we share data with", body: ["We use processors under contract: hosting and database, our MetaTrader connectivity provider, market-data and news providers (no personal data), our AI provider, Stripe for payments, and an email provider. We do not sell personal data and we do not share your trading data with brokers or advertisers.", "Public profile and performance information is visible to other members only if you switch it on."] },
+        { heading: "Who we share data with", body: ["We use processors under contract: hosting and database, our MetaTrader connectivity provider, market-data and news providers (no personal data), our AI provider, Stripe and Apple for payments, Apple Push Notification service for notifications you switch on, and an email provider. We do not sell personal data and we do not share your trading data with brokers or advertisers.", "Public profile and performance information is visible to other members only if you switch it on."] },
         { heading: "International transfers", body: ["Some processors are outside the UK/EEA. Transfers rely on adequacy decisions or Standard Contractual Clauses with supplementary measures."] },
         { heading: "Retention", body: [[
           "Account and trading data: while your account is active, then deleted within 30 days of account deletion, except where law requires longer retention (for example invoices).",

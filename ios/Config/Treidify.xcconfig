@@ -1,0 +1,10 @@
+// Public build settings for the Treidify app. No secrets belong here: everything in this file ships inside the app.
+
+// Server the app talks to. Release uses production; point Debug at a staging deployment if you have one.
+TREIDIFY_API_BASE = https:/$()/app.treidify.com
+
+// Google Sign-In, iOS OAuth client (Google Cloud Console › Credentials › iOS client for com.treidify.app).
+// The client id is public. Leave empty to hide the Google button until it is created.
+GOOGLE_IOS_CLIENT_ID =
+// The same id reversed (com.googleusercontent.apps.XXXX), registered as the OAuth redirect URL scheme.
+GOOGLE_REVERSED_CLIENT_ID = com.treidify.app.google-redirect

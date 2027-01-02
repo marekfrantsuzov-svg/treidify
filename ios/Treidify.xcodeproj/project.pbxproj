@@ -8,39 +8,39 @@
 
 /* Begin PBXBuildFile section */
 		0161219AEC7C8E01E2D930D4 /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98BAA2A49805D969BE66F4FB /* Components.swift */; };
-		0A1B404F50144982845CC684 /* treidify_tick.wav in Resources */ = {isa = PBXBuildFile; fileRef = C6FDF24FB13128158DD6593A /* treidify_tick.wav */; };
-		119C062E62B890AEB1523F30 /* HomeViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA4FF4C4399D93FDDC71F2A6 /* HomeViewModel.swift */; };
+		023733EBA64108B2E7885DBF /* PerformanceViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = B865FE6F2447BD7CD737A24D /* PerformanceViews.swift */; };
+		08676B7BCB550FE52776B6C6 /* CoachViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7F432796FEADAEAADB7C4E9 /* CoachViews.swift */; };
+		0905811C31EA7C756B9DC210 /* AppStateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23158ED7B01122BD355DB927 /* AppStateTests.swift */; };
+		12622517B1EF14404F1CA9BB /* TreidifyUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 232974AC0A7534C228A557BE /* TreidifyUITests.swift */; };
 		19911CBB0D5850CCFC50EEAA /* MarketsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A52CA36018039D7744DB1111 /* MarketsView.swift */; };
-		1EC3120D86DF93012D142A07 /* Loadable.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42996E442FCE9F59B17B01BE /* Loadable.swift */; };
+		1AC0A7C5C3B37F9BAF895714 /* NetworkMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 87A7CE9B221DCB580E6A68BD /* NetworkMonitor.swift */; };
+		22724953974FEFE8F68555AC /* StoreManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18C5E49C3641B5CF16E70267 /* StoreManager.swift */; };
+		22B1769D565F82E0BCC15163 /* CommunityViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8EF59B323B147133EAD9B54 /* CommunityViews.swift */; };
 		24A99A3B22581CAB4062ABE3 /* TreidifyCore in Frameworks */ = {isa = PBXBuildFile; productRef = 9E29B3AA307AAFE87831081C /* TreidifyCore */; };
-		2D2B1EF9824F38A6EE10975E /* PerformanceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5ED34ECC327778A7CE810898 /* PerformanceView.swift */; };
-		326DAFEA857AEA17BF1AC64E /* LICENSE.md in Resources */ = {isa = PBXBuildFile; fileRef = FEB56C13749557D2D6760916 /* LICENSE.md */; };
+		320476253ECE23AD21F7A63B /* Keychain.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D73EDA5A1EE1C9657B7A56C /* Keychain.swift */; };
 		3659A28526318A2AECB116D2 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 5E77DEC341B62FE33943F4C1 /* Assets.xcassets */; };
 		3A71811C63EC94CEC277C0A3 /* Charts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52DD24A2F9F8C373D988B370 /* Charts.swift */; };
-		48931B44567D2BF8CA1612BA /* LegalText.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC9D6520622F51DA00D3A6E0 /* LegalText.swift */; };
-		4B90D3D00DBCCFA4362FA2B5 /* treidify_connect.wav in Resources */ = {isa = PBXBuildFile; fileRef = A920910F4A8EB14383676D65 /* treidify_connect.wav */; };
-		5B184D4637789972BC346E08 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E3F6D890BC3F674C5A180F1 /* AppModel.swift */; };
-		67BB431A6C19C4BABAE909BA /* CoachView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E41F132AE628FA3B74946F8C /* CoachView.swift */; };
+		4CD64278AA61C38DBC138C48 /* PushManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = C58597D6F85BD7A484D2810D /* PushManager.swift */; };
+		511AC3C663388AE17A999C9B /* AppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE164CF368D18581161A2584 /* AppState.swift */; };
+		58F02E1DC431CD7BB389287D /* Haptics.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF3EF6726D85F49C7FFA1A9F /* Haptics.swift */; };
+		5FCAD9B9AEBC04DF58D80C28 /* PlanView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F36219A5E7436C7E82ABE5CF /* PlanView.swift */; };
+		6542BA77FC423CE3DA102265 /* Config.swift in Sources */ = {isa = PBXBuildFile; fileRef = AEC9552278B0EB1799C73074 /* Config.swift */; };
 		6AC9B5A71E90D310962606B3 /* TreidifyApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = DECA43FBF2A26C7963A1B20A /* TreidifyApp.swift */; };
-		6F78C78A204F1F1935860BB6 /* MarketComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52C5CB678C2D4CB0A3808246 /* MarketComponents.swift */; };
+		6C66D2ABF832E771933CBC54 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD0275F861B0612F5F0D10EF /* RootView.swift */; };
 		756BA6F36153959289C5DAEE /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48792CF4C5E6F1A1A05C740E /* OnboardingView.swift */; };
-		7A05ED234AF0B0F6A56B709A /* BrandViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2909D0709DF7E26920FFBEC1 /* BrandViews.swift */; };
+		7872A5A6F91BDA6A159942C0 /* NewsViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC202F642844F1CE437D4A57 /* NewsViews.swift */; };
+		834BC68C7F8C09E996F9206F /* BiometricLock.swift in Sources */ = {isa = PBXBuildFile; fileRef = 969602EDBFCC43F4C682A40E /* BiometricLock.swift */; };
 		836E0B7EDEF17AB0B5A2D9CF /* TreidifyCore in Frameworks */ = {isa = PBXBuildFile; productRef = E3C1DEF583A7688F14155049 /* TreidifyCore */; };
-		92CF21B9487A01E60967348A /* treidify_activate.wav in Resources */ = {isa = PBXBuildFile; fileRef = D28B56822799B997648E5F4D /* treidify_activate.wav */; };
-		A1E2004E108D402461E4AD3D /* Surfaces.swift in Sources */ = {isa = PBXBuildFile; fileRef = 85EBED9436C886398E5AC64A /* Surfaces.swift */; };
-		A23BE3CF2BB657014935F826 /* treidify_toggle.wav in Resources */ = {isa = PBXBuildFile; fileRef = 2118CA8016B3D750A762AD9A /* treidify_toggle.wav */; };
+		89E88D3734CBFC6633B51428 /* AccountsViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5BA2C5861018B0EDD0A15832 /* AccountsViews.swift */; };
+		8DE697BD4884F056AFCDAD6C /* MoreViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13F8A01E049F22A7D6DED16B /* MoreViews.swift */; };
+		9BCDF8E45FEFC9EC247117DE /* APIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7751F245A65E3A466909269D /* APIClient.swift */; };
 		A8F52BAF693AA4B2E1180EFB /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 233A45DF7F1BD33780BF24A3 /* PrivacyInfo.xcprivacy */; };
-		AE6D53822984F98B03295E89 /* MoreView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A7B8CD6461D2BB8F0269FF4 /* MoreView.swift */; };
-		B3A0C61A4291539BE4592D7B /* HomeViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB87E3A9663FC3FB4FC43CBA /* HomeViewModelTests.swift */; };
-		C15E8771239D4A4D7C8E1923 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6777E41AD312D1765F3966A /* SettingsView.swift */; };
-		C25B1C42DC28AFA1CD6C96A2 /* NewsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D3F45F7F840E20E3A7ACE3E /* NewsView.swift */; };
-		C3B49756C6011E44C90E66F9 /* treidify_error.wav in Resources */ = {isa = PBXBuildFile; fileRef = 005FEF1B045C4F972426976D /* treidify_error.wav */; };
-		CA610BC297B031E56C3DD92E /* Formatters.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99AFA29A3F63E09C943D41C8 /* Formatters.swift */; };
-		CB718D8EC77E85F38497B5B7 /* treidify_success.wav in Resources */ = {isa = PBXBuildFile; fileRef = E3EE8973E4CCF97B0BF96CD9 /* treidify_success.wav */; };
-		CBFBEE776FFA4CCDACDCD1E8 /* treidify_tap.wav in Resources */ = {isa = PBXBuildFile; fileRef = 0B9440200C8AF276A7CEC5F2 /* treidify_tap.wav */; };
-		D186B1697B1B702C26521115 /* InteractionFeedbackManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54F425B00CAEE4649F1D8003 /* InteractionFeedbackManager.swift */; };
-		D1D4B34F9C1B077BCA7C7F92 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4BB4FCEF429082FDCA60FE7 /* HomeView.swift */; };
-		E2FADB7B438D4E7ECD718B2A /* OnboardingUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C25D95565AFCE69F3D9CC21D /* OnboardingUITests.swift */; };
+		A9D8C9E86F9881DC0008901E /* AuthenticationServices.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D875A32D51FBEA27D3DB0386 /* AuthenticationServices.framework */; };
+		AC1B29373B5F4508A11014C2 /* StoreKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1788696D6EF6DA3772B20CCB /* StoreKit.framework */; };
+		C03003014E881AE0B05C0151 /* DashboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 66D50CC55BB9E8642F6FA2E2 /* DashboardView.swift */; };
+		C1904D223F565A18EFBBAD63 /* Loadable.swift in Sources */ = {isa = PBXBuildFile; fileRef = 952AB4C91576A99D24D6BCD8 /* Loadable.swift */; };
+		C8EA892D12BB4B2ABAD65853 /* AuthService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AC8A5EE5FD2BF19DFA7CB99 /* AuthService.swift */; };
+		F2D447E6E40CE591AB9330D8 /* SignInView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F12DEEDD0AE9E496739796B /* SignInView.swift */; };
 		F94ABB59E0C9E5454162B7B9 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD770C70873203B1BB96F07B /* Theme.swift */; };
 /* End PBXBuildFile section */
 
@@ -62,44 +62,47 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
-		005FEF1B045C4F972426976D /* treidify_error.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = treidify_error.wav; sourceTree = "<group>"; };
-		0B9440200C8AF276A7CEC5F2 /* treidify_tap.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = treidify_tap.wav; sourceTree = "<group>"; };
-		2118CA8016B3D750A762AD9A /* treidify_toggle.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = treidify_toggle.wav; sourceTree = "<group>"; };
+		0AC8A5EE5FD2BF19DFA7CB99 /* AuthService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthService.swift; sourceTree = "<group>"; };
+		13F8A01E049F22A7D6DED16B /* MoreViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoreViews.swift; sourceTree = "<group>"; };
+		1788696D6EF6DA3772B20CCB /* StoreKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = StoreKit.framework; path = System/Library/Frameworks/StoreKit.framework; sourceTree = SDKROOT; };
+		18C5E49C3641B5CF16E70267 /* StoreManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreManager.swift; sourceTree = "<group>"; };
+		20152359AF0450F636261E86 /* Treidify.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Treidify.xcconfig; sourceTree = "<group>"; };
+		23158ED7B01122BD355DB927 /* AppStateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppStateTests.swift; sourceTree = "<group>"; };
+		232974AC0A7534C228A557BE /* TreidifyUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TreidifyUITests.swift; sourceTree = "<group>"; };
 		233A45DF7F1BD33780BF24A3 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
-		2909D0709DF7E26920FFBEC1 /* BrandViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrandViews.swift; sourceTree = "<group>"; };
-		2A7B8CD6461D2BB8F0269FF4 /* MoreView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoreView.swift; sourceTree = "<group>"; };
 		2C4A8B5118A9D7475A609865 /* TreidifyUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = TreidifyUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		42996E442FCE9F59B17B01BE /* Loadable.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Loadable.swift; sourceTree = "<group>"; };
+		2F12DEEDD0AE9E496739796B /* SignInView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignInView.swift; sourceTree = "<group>"; };
 		48792CF4C5E6F1A1A05C740E /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
-		4E3F6D890BC3F674C5A180F1 /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
-		52C5CB678C2D4CB0A3808246 /* MarketComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarketComponents.swift; sourceTree = "<group>"; };
 		52DD24A2F9F8C373D988B370 /* Charts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Charts.swift; sourceTree = "<group>"; };
-		54F425B00CAEE4649F1D8003 /* InteractionFeedbackManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InteractionFeedbackManager.swift; sourceTree = "<group>"; };
-		5D3F45F7F840E20E3A7ACE3E /* NewsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewsView.swift; sourceTree = "<group>"; };
+		5BA2C5861018B0EDD0A15832 /* AccountsViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountsViews.swift; sourceTree = "<group>"; };
+		5D73EDA5A1EE1C9657B7A56C /* Keychain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Keychain.swift; sourceTree = "<group>"; };
 		5E77DEC341B62FE33943F4C1 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
-		5ED34ECC327778A7CE810898 /* PerformanceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PerformanceView.swift; sourceTree = "<group>"; };
+		66D50CC55BB9E8642F6FA2E2 /* DashboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardView.swift; sourceTree = "<group>"; };
 		6A1620E5A3330CBA88C3BB63 /* Treidify.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Treidify.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		7751F245A65E3A466909269D /* APIClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIClient.swift; sourceTree = "<group>"; };
 		7EC313A66A6F65F53BEAF984 /* TreidifyCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = TreidifyCore; path = Packages/TreidifyCore; sourceTree = SOURCE_ROOT; };
-		85EBED9436C886398E5AC64A /* Surfaces.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Surfaces.swift; sourceTree = "<group>"; };
+		87A7CE9B221DCB580E6A68BD /* NetworkMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkMonitor.swift; sourceTree = "<group>"; };
 		9263337B9276E72026A0DEA2 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		952AB4C91576A99D24D6BCD8 /* Loadable.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Loadable.swift; sourceTree = "<group>"; };
+		95A71C931F3777E40FF0BF75 /* Treidify.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Treidify.entitlements; sourceTree = "<group>"; };
+		969602EDBFCC43F4C682A40E /* BiometricLock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BiometricLock.swift; sourceTree = "<group>"; };
 		98BAA2A49805D969BE66F4FB /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
-		99AFA29A3F63E09C943D41C8 /* Formatters.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Formatters.swift; sourceTree = "<group>"; };
 		A52CA36018039D7744DB1111 /* MarketsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarketsView.swift; sourceTree = "<group>"; };
-		A920910F4A8EB14383676D65 /* treidify_connect.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = treidify_connect.wav; sourceTree = "<group>"; };
-		AA4FF4C4399D93FDDC71F2A6 /* HomeViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeViewModel.swift; sourceTree = "<group>"; };
-		AB87E3A9663FC3FB4FC43CBA /* HomeViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeViewModelTests.swift; sourceTree = "<group>"; };
-		C25D95565AFCE69F3D9CC21D /* OnboardingUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingUITests.swift; sourceTree = "<group>"; };
+		AC202F642844F1CE437D4A57 /* NewsViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewsViews.swift; sourceTree = "<group>"; };
+		AE7E8D9FD956FC283038AD6F /* Treidify.storekit */ = {isa = PBXFileReference; path = Treidify.storekit; sourceTree = "<group>"; };
+		AEC9552278B0EB1799C73074 /* Config.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Config.swift; sourceTree = "<group>"; };
+		B865FE6F2447BD7CD737A24D /* PerformanceViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PerformanceViews.swift; sourceTree = "<group>"; };
+		BF3EF6726D85F49C7FFA1A9F /* Haptics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Haptics.swift; sourceTree = "<group>"; };
+		C58597D6F85BD7A484D2810D /* PushManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PushManager.swift; sourceTree = "<group>"; };
 		C6729B21329842D5837E9456 /* TreidifyTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = TreidifyTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		C6FDF24FB13128158DD6593A /* treidify_tick.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = treidify_tick.wav; sourceTree = "<group>"; };
-		D28B56822799B997648E5F4D /* treidify_activate.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = treidify_activate.wav; sourceTree = "<group>"; };
-		D4BB4FCEF429082FDCA60FE7 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
-		D6777E41AD312D1765F3966A /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		C7F432796FEADAEAADB7C4E9 /* CoachViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoachViews.swift; sourceTree = "<group>"; };
+		CE164CF368D18581161A2584 /* AppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppState.swift; sourceTree = "<group>"; };
+		D875A32D51FBEA27D3DB0386 /* AuthenticationServices.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AuthenticationServices.framework; path = System/Library/Frameworks/AuthenticationServices.framework; sourceTree = SDKROOT; };
+		D8EF59B323B147133EAD9B54 /* CommunityViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityViews.swift; sourceTree = "<group>"; };
 		DD770C70873203B1BB96F07B /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		DECA43FBF2A26C7963A1B20A /* TreidifyApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TreidifyApp.swift; sourceTree = "<group>"; };
-		E3EE8973E4CCF97B0BF96CD9 /* treidify_success.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = treidify_success.wav; sourceTree = "<group>"; };
-		E41F132AE628FA3B74946F8C /* CoachView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoachView.swift; sourceTree = "<group>"; };
-		FC9D6520622F51DA00D3A6E0 /* LegalText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LegalText.swift; sourceTree = "<group>"; };
-		FEB56C13749557D2D6760916 /* LICENSE.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = LICENSE.md; sourceTree = "<group>"; };
+		F36219A5E7436C7E82ABE5CF /* PlanView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlanView.swift; sourceTree = "<group>"; };
+		FD0275F861B0612F5F0D10EF /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -116,6 +119,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				24A99A3B22581CAB4062ABE3 /* TreidifyCore in Frameworks */,
+				AC1B29373B5F4508A11014C2 /* StoreKit.framework in Frameworks */,
+				A9D8C9E86F9881DC0008901E /* AuthenticationServices.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -128,40 +133,24 @@
 				5E77DEC341B62FE33943F4C1 /* Assets.xcassets */,
 				9263337B9276E72026A0DEA2 /* Info.plist */,
 				233A45DF7F1BD33780BF24A3 /* PrivacyInfo.xcprivacy */,
-				A601C3D56C9A783206EC7CC0 /* Sounds */,
+				95A71C931F3777E40FF0BF75 /* Treidify.entitlements */,
+				AE7E8D9FD956FC283038AD6F /* Treidify.storekit */,
 			);
 			path = Resources;
 			sourceTree = "<group>";
 		};
-		0961CB9F33619FBB47F9146B /* Feedback */ = {
+		1C8CEFAA750F2EF9956E784D /* Community */ = {
 			isa = PBXGroup;
 			children = (
-				54F425B00CAEE4649F1D8003 /* InteractionFeedbackManager.swift */,
+				D8EF59B323B147133EAD9B54 /* CommunityViews.swift */,
 			);
-			path = Feedback;
-			sourceTree = "<group>";
-		};
-		2A7AC0472857DA0B0C757C75 /* Home */ = {
-			isa = PBXGroup;
-			children = (
-				D4BB4FCEF429082FDCA60FE7 /* HomeView.swift */,
-				AA4FF4C4399D93FDDC71F2A6 /* HomeViewModel.swift */,
-			);
-			path = Home;
-			sourceTree = "<group>";
-		};
-		336EAF8C15C746483D6CE271 /* Brand */ = {
-			isa = PBXGroup;
-			children = (
-				2909D0709DF7E26920FFBEC1 /* BrandViews.swift */,
-			);
-			path = Brand;
+			path = Community;
 			sourceTree = "<group>";
 		};
 		37046529EEC84D44EEBABDEA /* News */ = {
 			isa = PBXGroup;
 			children = (
-				5D3F45F7F840E20E3A7ACE3E /* NewsView.swift */,
+				AC202F642844F1CE437D4A57 /* NewsViews.swift */,
 			);
 			path = News;
 			sourceTree = "<group>";
@@ -169,8 +158,8 @@
 		37CF9C98A9F43B23A226EEE1 /* App */ = {
 			isa = PBXGroup;
 			children = (
-				4E3F6D890BC3F674C5A180F1 /* AppModel.swift */,
-				42996E442FCE9F59B17B01BE /* Loadable.swift */,
+				CE164CF368D18581161A2584 /* AppState.swift */,
+				FD0275F861B0612F5F0D10EF /* RootView.swift */,
 				DECA43FBF2A26C7963A1B20A /* TreidifyApp.swift */,
 			);
 			path = App;
@@ -179,7 +168,7 @@
 		44A175109C3029F735378549 /* TreidifyUITests */ = {
 			isa = PBXGroup;
 			children = (
-				C25D95565AFCE69F3D9CC21D /* OnboardingUITests.swift */,
+				232974AC0A7534C228A557BE /* TreidifyUITests.swift */,
 			);
 			path = TreidifyUITests;
 			sourceTree = "<group>";
@@ -188,28 +177,49 @@
 			isa = PBXGroup;
 			children = (
 				98BAA2A49805D969BE66F4FB /* Components.swift */,
-				99AFA29A3F63E09C943D41C8 /* Formatters.swift */,
-				52C5CB678C2D4CB0A3808246 /* MarketComponents.swift */,
-				85EBED9436C886398E5AC64A /* Surfaces.swift */,
 				DD770C70873203B1BB96F07B /* Theme.swift */,
 			);
 			path = DesignSystem;
 			sourceTree = "<group>";
 		};
+		4DFBCCB3ED738D814EFADB0F /* Dashboard */ = {
+			isa = PBXGroup;
+			children = (
+				66D50CC55BB9E8642F6FA2E2 /* DashboardView.swift */,
+			);
+			path = Dashboard;
+			sourceTree = "<group>";
+		};
 		5116370B14D6D6EB8D60D224 /* Performance */ = {
 			isa = PBXGroup;
 			children = (
-				5ED34ECC327778A7CE810898 /* PerformanceView.swift */,
+				B865FE6F2447BD7CD737A24D /* PerformanceViews.swift */,
 			);
 			path = Performance;
+			sourceTree = "<group>";
+		};
+		557398D40B51DB50A85F8ED0 /* Auth */ = {
+			isa = PBXGroup;
+			children = (
+				2F12DEEDD0AE9E496739796B /* SignInView.swift */,
+			);
+			path = Auth;
 			sourceTree = "<group>";
 		};
 		6793DD800B3BFE1A3DE85DEC /* TreidifyTests */ = {
 			isa = PBXGroup;
 			children = (
-				AB87E3A9663FC3FB4FC43CBA /* HomeViewModelTests.swift */,
+				23158ED7B01122BD355DB927 /* AppStateTests.swift */,
 			);
 			path = TreidifyTests;
+			sourceTree = "<group>";
+		};
+		71717AFCC22DEF34C33936D1 /* Plan */ = {
+			isa = PBXGroup;
+			children = (
+				F36219A5E7436C7E82ABE5CF /* PlanView.swift */,
+			);
+			path = Plan;
 			sourceTree = "<group>";
 		};
 		785FDFEF9DC72469E41D9F27 /* Markets */ = {
@@ -224,11 +234,10 @@
 			isa = PBXGroup;
 			children = (
 				37CF9C98A9F43B23A226EEE1 /* App */,
-				336EAF8C15C746483D6CE271 /* Brand */,
 				7FB1A60A8A94E91FC58307CE /* Charts */,
+				DE3F24BA9A8AE0F8DFE212BD /* Core */,
 				4DBFD39FC4A0DF8D72D657B7 /* DesignSystem */,
 				E4435E78752229F74925FAE6 /* Features */,
-				0961CB9F33619FBB47F9146B /* Feedback */,
 				028522A7CEAADD86B55E0FB9 /* Resources */,
 			);
 			path = Treidify;
@@ -250,25 +259,10 @@
 			path = Packages;
 			sourceTree = "<group>";
 		};
-		A601C3D56C9A783206EC7CC0 /* Sounds */ = {
-			isa = PBXGroup;
-			children = (
-				FEB56C13749557D2D6760916 /* LICENSE.md */,
-				D28B56822799B997648E5F4D /* treidify_activate.wav */,
-				A920910F4A8EB14383676D65 /* treidify_connect.wav */,
-				005FEF1B045C4F972426976D /* treidify_error.wav */,
-				E3EE8973E4CCF97B0BF96CD9 /* treidify_success.wav */,
-				0B9440200C8AF276A7CEC5F2 /* treidify_tap.wav */,
-				C6FDF24FB13128158DD6593A /* treidify_tick.wav */,
-				2118CA8016B3D750A762AD9A /* treidify_toggle.wav */,
-			);
-			path = Sounds;
-			sourceTree = "<group>";
-		};
 		B467A2EE751C8AE6347DA9BE /* More */ = {
 			isa = PBXGroup;
 			children = (
-				2A7B8CD6461D2BB8F0269FF4 /* MoreView.swift */,
+				13F8A01E049F22A7D6DED16B /* MoreViews.swift */,
 			);
 			path = More;
 			sourceTree = "<group>";
@@ -284,7 +278,7 @@
 		D34AA16C7A1B1AF70D9BB22F /* Coach */ = {
 			isa = PBXGroup;
 			children = (
-				E41F132AE628FA3B74946F8C /* CoachView.swift */,
+				C7F432796FEADAEAADB7C4E9 /* CoachViews.swift */,
 			);
 			path = Coach;
 			sourceTree = "<group>";
@@ -292,36 +286,74 @@
 		D48702DC6DD899BB1EE680EE = {
 			isa = PBXGroup;
 			children = (
+				E807D25BF48A52717C6C2365 /* Config */,
 				A36908B24D1FBC4C329CC576 /* Packages */,
 				7A411C8CA7886E78F70CD1C5 /* Treidify */,
 				6793DD800B3BFE1A3DE85DEC /* TreidifyTests */,
 				44A175109C3029F735378549 /* TreidifyUITests */,
+				E874BDDBC049F617048FD758 /* Frameworks */,
 				F6D882DF968389BA7898BA54 /* Products */,
 			);
+			sourceTree = "<group>";
+		};
+		DDBF23E4E566037254D47EFA /* Accounts */ = {
+			isa = PBXGroup;
+			children = (
+				5BA2C5861018B0EDD0A15832 /* AccountsViews.swift */,
+			);
+			path = Accounts;
+			sourceTree = "<group>";
+		};
+		DE3F24BA9A8AE0F8DFE212BD /* Core */ = {
+			isa = PBXGroup;
+			children = (
+				7751F245A65E3A466909269D /* APIClient.swift */,
+				0AC8A5EE5FD2BF19DFA7CB99 /* AuthService.swift */,
+				969602EDBFCC43F4C682A40E /* BiometricLock.swift */,
+				AEC9552278B0EB1799C73074 /* Config.swift */,
+				BF3EF6726D85F49C7FFA1A9F /* Haptics.swift */,
+				5D73EDA5A1EE1C9657B7A56C /* Keychain.swift */,
+				952AB4C91576A99D24D6BCD8 /* Loadable.swift */,
+				87A7CE9B221DCB580E6A68BD /* NetworkMonitor.swift */,
+				C58597D6F85BD7A484D2810D /* PushManager.swift */,
+				18C5E49C3641B5CF16E70267 /* StoreManager.swift */,
+			);
+			path = Core;
 			sourceTree = "<group>";
 		};
 		E4435E78752229F74925FAE6 /* Features */ = {
 			isa = PBXGroup;
 			children = (
+				DDBF23E4E566037254D47EFA /* Accounts */,
+				557398D40B51DB50A85F8ED0 /* Auth */,
 				D34AA16C7A1B1AF70D9BB22F /* Coach */,
-				2A7AC0472857DA0B0C757C75 /* Home */,
+				1C8CEFAA750F2EF9956E784D /* Community */,
+				4DFBCCB3ED738D814EFADB0F /* Dashboard */,
 				785FDFEF9DC72469E41D9F27 /* Markets */,
 				B467A2EE751C8AE6347DA9BE /* More */,
 				37046529EEC84D44EEBABDEA /* News */,
 				C4EA254671B68B7ECF119A5E /* Onboarding */,
 				5116370B14D6D6EB8D60D224 /* Performance */,
-				EE701967F3DE1791EC130468 /* Settings */,
+				71717AFCC22DEF34C33936D1 /* Plan */,
 			);
 			path = Features;
 			sourceTree = "<group>";
 		};
-		EE701967F3DE1791EC130468 /* Settings */ = {
+		E807D25BF48A52717C6C2365 /* Config */ = {
 			isa = PBXGroup;
 			children = (
-				FC9D6520622F51DA00D3A6E0 /* LegalText.swift */,
-				D6777E41AD312D1765F3966A /* SettingsView.swift */,
+				20152359AF0450F636261E86 /* Treidify.xcconfig */,
 			);
-			path = Settings;
+			path = Config;
+			sourceTree = "<group>";
+		};
+		E874BDDBC049F617048FD758 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				D875A32D51FBEA27D3DB0386 /* AuthenticationServices.framework */,
+				1788696D6EF6DA3772B20CCB /* StoreKit.framework */,
+			);
+			name = Frameworks;
 			sourceTree = "<group>";
 		};
 		F6D882DF968389BA7898BA54 /* Products */ = {
@@ -402,7 +434,7 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = YES;
-				LastUpgradeCheck = 1600;
+				LastUpgradeCheck = 1430;
 				TargetAttributes = {
 					600F25E8B0B09DEAD3016B5F = {
 						DevelopmentTeam = "";
@@ -413,10 +445,12 @@
 					};
 					C5333381988A30A6CCECFE0D = {
 						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
 					};
 				};
 			};
 			buildConfigurationList = 2035C82C7701E1F34628E8A1 /* Build configuration list for PBXProject "Treidify" */;
+			compatibilityVersion = "Xcode 14.0";
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -429,7 +463,6 @@
 				9DEC72581C92C7AE773A9E74 /* XCLocalSwiftPackageReference "Packages/TreidifyCore" */,
 			);
 			preferredProjectObjectVersion = 77;
-			productRefGroup = F6D882DF968389BA7898BA54 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
@@ -446,15 +479,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				3659A28526318A2AECB116D2 /* Assets.xcassets in Resources */,
-				326DAFEA857AEA17BF1AC64E /* LICENSE.md in Resources */,
 				A8F52BAF693AA4B2E1180EFB /* PrivacyInfo.xcprivacy in Resources */,
-				92CF21B9487A01E60967348A /* treidify_activate.wav in Resources */,
-				4B90D3D00DBCCFA4362FA2B5 /* treidify_connect.wav in Resources */,
-				C3B49756C6011E44C90E66F9 /* treidify_error.wav in Resources */,
-				CB718D8EC77E85F38497B5B7 /* treidify_success.wav in Resources */,
-				CBFBEE776FFA4CCDACDCD1E8 /* treidify_tap.wav in Resources */,
-				0A1B404F50144982845CC684 /* treidify_tick.wav in Resources */,
-				A23BE3CF2BB657014935F826 /* treidify_toggle.wav in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -465,25 +490,31 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				5B184D4637789972BC346E08 /* AppModel.swift in Sources */,
-				7A05ED234AF0B0F6A56B709A /* BrandViews.swift in Sources */,
+				9BCDF8E45FEFC9EC247117DE /* APIClient.swift in Sources */,
+				89E88D3734CBFC6633B51428 /* AccountsViews.swift in Sources */,
+				511AC3C663388AE17A999C9B /* AppState.swift in Sources */,
+				C8EA892D12BB4B2ABAD65853 /* AuthService.swift in Sources */,
+				834BC68C7F8C09E996F9206F /* BiometricLock.swift in Sources */,
 				3A71811C63EC94CEC277C0A3 /* Charts.swift in Sources */,
-				67BB431A6C19C4BABAE909BA /* CoachView.swift in Sources */,
+				08676B7BCB550FE52776B6C6 /* CoachViews.swift in Sources */,
+				22B1769D565F82E0BCC15163 /* CommunityViews.swift in Sources */,
 				0161219AEC7C8E01E2D930D4 /* Components.swift in Sources */,
-				CA610BC297B031E56C3DD92E /* Formatters.swift in Sources */,
-				D1D4B34F9C1B077BCA7C7F92 /* HomeView.swift in Sources */,
-				119C062E62B890AEB1523F30 /* HomeViewModel.swift in Sources */,
-				D186B1697B1B702C26521115 /* InteractionFeedbackManager.swift in Sources */,
-				48931B44567D2BF8CA1612BA /* LegalText.swift in Sources */,
-				1EC3120D86DF93012D142A07 /* Loadable.swift in Sources */,
-				6F78C78A204F1F1935860BB6 /* MarketComponents.swift in Sources */,
+				6542BA77FC423CE3DA102265 /* Config.swift in Sources */,
+				C03003014E881AE0B05C0151 /* DashboardView.swift in Sources */,
+				58F02E1DC431CD7BB389287D /* Haptics.swift in Sources */,
+				320476253ECE23AD21F7A63B /* Keychain.swift in Sources */,
+				C1904D223F565A18EFBBAD63 /* Loadable.swift in Sources */,
 				19911CBB0D5850CCFC50EEAA /* MarketsView.swift in Sources */,
-				AE6D53822984F98B03295E89 /* MoreView.swift in Sources */,
-				C25B1C42DC28AFA1CD6C96A2 /* NewsView.swift in Sources */,
+				8DE697BD4884F056AFCDAD6C /* MoreViews.swift in Sources */,
+				1AC0A7C5C3B37F9BAF895714 /* NetworkMonitor.swift in Sources */,
+				7872A5A6F91BDA6A159942C0 /* NewsViews.swift in Sources */,
 				756BA6F36153959289C5DAEE /* OnboardingView.swift in Sources */,
-				2D2B1EF9824F38A6EE10975E /* PerformanceView.swift in Sources */,
-				C15E8771239D4A4D7C8E1923 /* SettingsView.swift in Sources */,
-				A1E2004E108D402461E4AD3D /* Surfaces.swift in Sources */,
+				023733EBA64108B2E7885DBF /* PerformanceViews.swift in Sources */,
+				5FCAD9B9AEBC04DF58D80C28 /* PlanView.swift in Sources */,
+				4CD64278AA61C38DBC138C48 /* PushManager.swift in Sources */,
+				6C66D2ABF832E771933CBC54 /* RootView.swift in Sources */,
+				F2D447E6E40CE591AB9330D8 /* SignInView.swift in Sources */,
+				22724953974FEFE8F68555AC /* StoreManager.swift in Sources */,
 				F94ABB59E0C9E5454162B7B9 /* Theme.swift in Sources */,
 				6AC9B5A71E90D310962606B3 /* TreidifyApp.swift in Sources */,
 			);
@@ -493,7 +524,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				E2FADB7B438D4E7ECD718B2A /* OnboardingUITests.swift in Sources */,
+				12622517B1EF14404F1CA9BB /* TreidifyUITests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -501,7 +532,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				B3A0C61A4291539BE4592D7B /* HomeViewModelTests.swift in Sources */,
+				0905811C31EA7C756B9DC210 /* AppStateTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -526,7 +557,9 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Treidify/Resources/Treidify.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Treidify/Resources/Info.plist;
@@ -535,11 +568,13 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = app.treidify.ios;
+				PRODUCT_BUNDLE_IDENTIFIER = com.treidify.app;
+				PRODUCT_NAME = Treidify;
 				SDKROOT = iphoneos;
-				SUPPORTS_MACCATALYST = YES;
+				SUPPORTS_MACCATALYST = NO;
 				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Debug;
 		};
@@ -553,7 +588,7 @@
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = app.treidify.ios.tests;
+				PRODUCT_BUNDLE_IDENTIFIER = com.treidify.app.tests;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Treidify.app/Treidify";
@@ -570,7 +605,7 @@
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = app.treidify.ios.tests;
+				PRODUCT_BUNDLE_IDENTIFIER = com.treidify.app.tests;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Treidify.app/Treidify";
@@ -582,7 +617,9 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Treidify/Resources/Treidify.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Treidify/Resources/Info.plist;
@@ -591,11 +628,13 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = app.treidify.ios;
+				PRODUCT_BUNDLE_IDENTIFIER = com.treidify.app;
+				PRODUCT_NAME = Treidify;
 				SDKROOT = iphoneos;
-				SUPPORTS_MACCATALYST = YES;
+				SUPPORTS_MACCATALYST = NO;
 				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Release;
 		};
@@ -609,7 +648,7 @@
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = app.treidify.ios.uitests;
+				PRODUCT_BUNDLE_IDENTIFIER = com.treidify.app.uitests;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_TARGET_NAME = Treidify;
@@ -618,6 +657,7 @@
 		};
 		8C8AF91D13839F8D7DA39BE1 /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 20152359AF0450F636261E86 /* Treidify.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ANALYZER_NONNULL = YES;
@@ -665,14 +705,14 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = 1.0.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
-				SWIFT_STRICT_CONCURRENCY = targeted;
+				SWIFT_STRICT_CONCURRENCY = minimal;
 				SWIFT_VERSION = 5.0;
 			};
 			name = Release;
@@ -687,7 +727,7 @@
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = app.treidify.ios.uitests;
+				PRODUCT_BUNDLE_IDENTIFIER = com.treidify.app.uitests;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_TARGET_NAME = Treidify;
@@ -696,6 +736,7 @@
 		};
 		95CA4ED79AFB32D376EC9BD5 /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 20152359AF0450F636261E86 /* Treidify.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ANALYZER_NONNULL = YES;
@@ -749,7 +790,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = 1.0.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -757,7 +798,7 @@
 				SDKROOT = iphoneos;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
-				SWIFT_STRICT_CONCURRENCY = targeted;
+				SWIFT_STRICT_CONCURRENCY = minimal;
 				SWIFT_VERSION = 5.0;
 			};
 			name = Debug;
