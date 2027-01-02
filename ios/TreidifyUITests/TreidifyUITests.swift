@@ -61,9 +61,9 @@ final class TreidifyUITests: XCTestCase {
 
         tabs.buttons["News"].tap(); sleep(4)
         shot(app, "06-news")
-        segment(app, "Calendar"); sleep(4)
+        segment(app, "Calendar", title: "Economic Calendar"); sleep(4)
         shot(app, "07-calendar")
-        segment(app, "Macro"); sleep(5)
+        segment(app, "Macro", title: "Macro Desk"); sleep(5)
         shot(app, "08-macro")
 
         tabs.buttons["AI Coach"].tap(); sleep(5)
@@ -83,11 +83,19 @@ final class TreidifyUITests: XCTestCase {
         shot(app, "13-delete-account")
     }
 
-    private func segment(_ app: XCUIApplication, _ name: String) {
+    /// Taps a segment and waits for the screen title it leads to; the first tap after a tab switch can be lost
+    /// in the transition, so it taps again (by coordinate as a last resort) until the title shows.
+    private func segment(_ app: XCUIApplication, _ name: String, title: String) {
         let s = app.segmentedControls.buttons[name]
-        guard s.waitForExistence(timeout: 3) else { app.buttons[name].firstMatch.tap(); return }
-        // The first tap after a tab switch can land during the transition; tap again until it is selected.
-        for _ in 0..<3 where !s.isSelected { s.tap(); sleep(1) }
+        let heading = app.navigationBars[title]
+        for attempt in 0..<4 {
+            if heading.exists { return }
+            if s.waitForExistence(timeout: 3) {
+                if attempt < 2 { s.tap() } else { s.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap() }
+            } else { app.buttons[name].firstMatch.tap() }
+            _ = heading.waitForExistence(timeout: 3)
+        }
+        XCTAssertTrue(heading.exists, "the \(name) segment opened \(title)")
     }
 
     private func shot(_ app: XCUIApplication, _ name: String) {
