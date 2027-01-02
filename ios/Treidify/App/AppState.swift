@@ -70,7 +70,7 @@ final class AppState {
 
     func bootstrap() async {
         if ProcessInfo.processInfo.arguments.contains("-ui-reset") {
-            Keychain.delete(Keychain.sessionToken)
+            APIClient.shared.clearToken()
             UserDefaults.standard.removeObject(forKey: "selectedAccountId")
             accountId = nil
         }
@@ -123,7 +123,7 @@ final class AppState {
 
     /// After account deletion or a server-side sign-out.
     func sessionEnded() {
-        Keychain.delete(Keychain.sessionToken)
+        APIClient.shared.clearToken()
         clearLocal()
     }
 

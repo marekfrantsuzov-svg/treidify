@@ -82,8 +82,8 @@ final class TreidifyUITests: XCTestCase {
     }
 
     private func shot(_ app: XCUIApplication, _ name: String) {
-        let a = XCTAttachment(screenshot: app.screenshot())
-        a.name = name
+        // Explicit PNG so the CI step can convert it (Xcode stores plain screenshot attachments as HEIC).
+        let a = XCTAttachment(uniformTypeIdentifier: "public.png", name: name, payload: app.screenshot().pngRepresentation, userInfo: nil)
         a.lifetime = .keepAlways
         add(a)
     }

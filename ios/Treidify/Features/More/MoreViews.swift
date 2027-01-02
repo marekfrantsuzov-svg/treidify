@@ -332,7 +332,7 @@ struct DeleteAccountView: View {
             let m = try await APIClient.shared.send(API.me, as: Me.self)
             guard m.user.id == originalId else {
                 _ = try? await APIClient.shared.raw(API.signOut())
-                if let oldToken { Keychain.set(oldToken, for: Keychain.sessionToken) }
+                if let oldToken { APIClient.shared.setToken(oldToken) }
                 error = "That sign-in belongs to a different Treidify account. Use the account you normally sign in with."
                 return false
             }
@@ -340,7 +340,7 @@ struct DeleteAccountView: View {
             return true
         } catch is CancellationError { return false }
         catch {
-            if let oldToken, APIClient.shared.token != oldToken, reauthed == false { Keychain.set(oldToken, for: Keychain.sessionToken) }
+            if let oldToken, APIClient.shared.token != oldToken, reauthed == false { APIClient.shared.setToken(oldToken) }
             self.error = error.localizedDescription
             return false
         }
@@ -359,7 +359,7 @@ struct DeleteAccountView: View {
             do {
                 await app.notifier.unregister()
                 let r = try await APIClient.shared.send(API.deleteMyAccount(password: usesPassword ? password : nil, appleAuthorizationCode: appleCode ?? pendingAppleCode), as: DeleteResult.self)
-                Keychain.delete(Keychain.sessionToken)
+                APIClient.shared.clearToken()
                 Haptics.success()
                 done = r.message
             } catch APIError.reauthRequired(let m) { reauthed = false; error = m }

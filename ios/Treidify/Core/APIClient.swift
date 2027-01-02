@@ -40,7 +40,20 @@ final class APIClient: @unchecked Sendable {
     /// Fresh cookie jar for each sign-in attempt.
     func resetAuthSession() { auth = APIClient.makeAuthSession() }
 
-    var token: String? { Keychain.get(Keychain.sessionToken) }
+    /// The session token. Kept in memory as well, so a Keychain that refuses writes (for example an unsigned
+    /// Simulator build) never signs the person out mid-session; it is then simply not remembered after relaunch.
+    private var memoryToken: String?
+    var token: String? { memoryToken ?? Keychain.get(Keychain.sessionToken) }
+
+    func setToken(_ t: String) {
+        memoryToken = t
+        Keychain.set(t, for: Keychain.sessionToken)
+    }
+
+    func clearToken() {
+        memoryToken = nil
+        Keychain.delete(Keychain.sessionToken)
+    }
 
     func request(_ e: Endpoint, authenticated: Bool = true) -> URLRequest {
         var r = URLRequest(url: e.url(base: base), timeoutInterval: e.timeout)

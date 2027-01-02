@@ -66,7 +66,7 @@ final class AuthService {
 
     func signOut() async {
         _ = try? await api.raw(API.signOut())
-        Keychain.delete(Keychain.sessionToken)
+        APIClient.shared.clearToken()
         api.resetAuthSession()
     }
 
@@ -74,7 +74,7 @@ final class AuthService {
         guard let token = http.value(forHTTPHeaderField: "set-auth-token") ?? body?.token, !token.isEmpty else {
             throw APIError.rejected(message: "Sign-in did not complete. Please try again.", code: nil)
         }
-        Keychain.set(token, for: Keychain.sessionToken)
+        api.setToken(token)
     }
 
     // MARK: Nonces for Sign in with Apple
