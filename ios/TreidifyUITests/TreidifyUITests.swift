@@ -85,7 +85,9 @@ final class TreidifyUITests: XCTestCase {
 
     private func segment(_ app: XCUIApplication, _ name: String) {
         let s = app.segmentedControls.buttons[name]
-        if s.waitForExistence(timeout: 3) { s.tap() } else { app.buttons[name].firstMatch.tap() }
+        guard s.waitForExistence(timeout: 3) else { app.buttons[name].firstMatch.tap(); return }
+        // The first tap after a tab switch can land during the transition; tap again until it is selected.
+        for _ in 0..<3 where !s.isSelected { s.tap(); sleep(1) }
     }
 
     private func shot(_ app: XCUIApplication, _ name: String) {
