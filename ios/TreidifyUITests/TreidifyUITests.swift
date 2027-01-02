@@ -49,7 +49,7 @@ final class TreidifyUITests: XCTestCase {
 
         let tabs = app.tabBars.firstMatch
         XCTAssertTrue(tabs.waitForExistence(timeout: 40), "signed in and the tab bar appeared")
-        sleep(4)
+        XCTAssertTrue(app.staticTexts["Equity"].waitForExistence(timeout: 30), "the dashboard loaded real account data")
         shot(app, "02-dashboard")
         app.swipeUp(); sleep(1)
         shot(app, "03-dashboard-health")

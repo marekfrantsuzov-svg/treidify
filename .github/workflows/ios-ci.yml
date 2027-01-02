@@ -131,8 +131,8 @@ jobs:
               echo "could not convert $f"
             fi
           done
-      - name: Server and app logs on failure
-        if: failure()
+      - name: Server and app logs
+        if: always()
         run: |
           tail -200 /tmp/next-dev.log || true
           echo "---- app API log (Simulator) ----"
