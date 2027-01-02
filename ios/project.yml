@@ -36,6 +36,12 @@ targets:
       - sdk: AuthenticationServices.framework
     entitlements:
       path: Treidify/Resources/Treidify.entitlements
+      properties:
+        com.apple.developer.applesignin: [Default]
+        aps-environment: development   # App Store export switches this to production
+        com.apple.developer.associated-domains:
+          - applinks:app.treidify.com
+          - webcredentials:app.treidify.com
     info:
       path: Treidify/Resources/Info.plist
       properties:

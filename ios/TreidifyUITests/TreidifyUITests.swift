@@ -15,10 +15,13 @@ final class TreidifyUITests: XCTestCase {
         return app
     }
 
-    func testSignInScreenOffersAppleAndEmail() {
+    func testSignInScreenOffersEmailAndHidesUnconfiguredProviders() {
         let app = launch()
         XCTAssertTrue(app.buttons["submit"].waitForExistence(timeout: 15))
-        XCTAssertTrue(app.buttons["apple-sign-in"].exists || app.otherElements["apple-sign-in"].exists)
+        // The CI server has no Apple or Google keys, so /api/health reports both off and the buttons stay hidden.
+        sleep(2)
+        XCTAssertFalse(app.buttons["apple-sign-in"].exists || app.otherElements["apple-sign-in"].exists)
+        XCTAssertFalse(app.buttons["google-sign-in"].exists)
         XCTAssertTrue(app.textFields["email"].exists)
         XCTAssertTrue(app.buttons["Forgot password?"].exists)
     }

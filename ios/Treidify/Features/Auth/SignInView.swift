@@ -17,6 +17,8 @@ struct SignInView: View {
     @State private var showForgot = false
     @State private var verifyEmail: String?
     @State private var appleNonce = ""
+    /// Which sign-in methods the server has switched on (from /api/health). Unknown = show them all.
+    @State private var serverSignIn: (apple: Bool, google: Bool)?
     @FocusState private var focus: Field?
     enum Field { case name, email, password }
 
@@ -36,6 +38,17 @@ struct SignInView: View {
         .sheet(isPresented: $showTwoFactor) { TwoFactorView() }
         .sheet(isPresented: $showForgot) { ForgotPasswordView(email: email) }
         .sheet(item: Binding(get: { app.resetToken.map(ResetToken.init) }, set: { app.resetToken = $0?.id })) { t in ResetPasswordView(token: t.id) }
+        .task { serverSignIn = await Self.loadServerSignIn() }
+    }
+
+    /// Hides Apple or Google until the server has their keys, so no button leads to an error.
+    private static func loadServerSignIn() async -> (apple: Bool, google: Bool)? {
+        struct Health: Decodable { struct SignIn: Decodable { let apple: Bool; let google: Bool }; let signIn: SignIn }
+        var req = URLRequest(url: AppConfig.apiBase.appendingPathComponent("api/health"))
+        req.timeoutInterval = 10
+        guard let (data, resp) = try? await URLSession.shared.data(for: req), (resp as? HTTPURLResponse)?.statusCode == 200,
+              let h = try? JSONDecoder().decode(Health.self, from: data) else { return nil }
+        return (h.signIn.apple, h.signIn.google)
     }
 
     private var header: some View {
@@ -47,13 +60,16 @@ struct SignInView: View {
         .padding(.bottom, Space.s)
     }
 
+    private var showApple: Bool { serverSignIn?.apple != false }
+    private var showGoogle: Bool { AppConfig.googleClientID != nil && serverSignIn?.google != false }
+
     private var form: some View {
         Card(padding: Space.l) {
             PillPicker(options: [(Mode.signIn, "Sign in"), (Mode.signUp, "Create account")], selection: $mode)
                 .padding(.bottom, Space.xs)
 
             VStack(spacing: Space.s) {
-                Group {
+                if showApple {
                     SignInWithAppleButton(mode == .signUp ? .signUp : .signIn) { req in
                         appleNonce = AuthService.randomNonce()
                         req.requestedScopes = [.fullName, .email]
@@ -64,7 +80,7 @@ struct SignInView: View {
                     .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                     .accessibilityIdentifier("apple-sign-in")
                 }
-                if AppConfig.googleClientID != nil {
+                if showGoogle {
                     Button { google() } label: {
                         HStack(spacing: 10) {
                             Image("GoogleG").resizable().frame(width: 18, height: 18)
@@ -80,7 +96,7 @@ struct SignInView: View {
                 }
             }
 
-            HStack { line; Text("or with email").font(.caption).foregroundStyle(Theme.text3); line }.padding(.vertical, 4)
+            if showApple || showGoogle { HStack { line; Text("or with email").font(.caption).foregroundStyle(Theme.text3); line }.padding(.vertical, 4) }
 
             VStack(spacing: Space.s) {
                 if mode == .signUp {

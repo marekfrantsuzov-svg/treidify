@@ -1,6 +1,8 @@
 # Archives a signed build and uploads it to TestFlight. Run it from the Actions tab.
 # Repository secrets (see docs/TESTFLIGHT.md):
 #   APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8 (the full contents of the .p8 file)
+# The API key needs the Admin role: xcodebuild uses it to create the signing certificate and profiles and to
+# sign with the cloud-managed distribution certificate (App Manager keys get "Cloud signing permission error").
 name: TestFlight
 on:
   workflow_dispatch:
@@ -10,8 +12,27 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
-      - name: Select the newest installed Xcode
-        run: sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
+      - name: Check the repository secrets
+        env:
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          KID: ${{ secrets.ASC_KEY_ID }}
+          ISS: ${{ secrets.ASC_ISSUER_ID }}
+          P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          missing=""
+          [ -n "$TEAM" ] || missing="$missing APPLE_TEAM_ID"
+          [ -n "$KID" ] || missing="$missing ASC_KEY_ID"
+          [ -n "$ISS" ] || missing="$missing ASC_ISSUER_ID"
+          [ -n "$P8" ] || missing="$missing ASC_KEY_P8"
+          if [ -n "$missing" ]; then echo "::error::Missing repository secrets:$missing (see docs/TESTFLIGHT.md)"; exit 1; fi
+          case "$P8" in *"BEGIN PRIVATE KEY"*) ;; *) echo "::error::ASC_KEY_P8 must be the whole .p8 file, including the BEGIN and END lines"; exit 1;; esac
+      - name: Select Xcode 26 or later (required for App Store uploads)
+        run: |
+          XCODE=$(ls -d /Applications/Xcode_*.app | grep -v beta | sort -V | tail -1)
+          sudo xcode-select -s "$XCODE"
+          xcodebuild -version
+          major=$(xcodebuild -version | awk 'NR==1{split($2,v,"."); print v[1]}')
+          [ "$major" -ge 26 ] || { echo "::error::Xcode $major is too old; App Store Connect needs Xcode 26 or later"; exit 1; }
       - name: Install XcodeGen
         run: brew install xcodegen
       - name: Generate the Xcode project
@@ -36,7 +57,7 @@ jobs:
             -allowProvisioningUpdates \
             -authenticationKeyPath ~/.appstoreconnect/private_keys/AuthKey_${{ secrets.ASC_KEY_ID }}.p8 \
             -authenticationKeyID ${{ secrets.ASC_KEY_ID }} \
-            -authenticationKeyIssuerID ${{ secrets.ASC_ISSUER_ID }}
+            -authenticationKeyIssuerID ${{ secrets.ASC_ISSUER_ID }} | tail -200
       - name: Upload to TestFlight
         working-directory: ios
         run: |
