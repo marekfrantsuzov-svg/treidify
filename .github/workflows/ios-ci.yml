@@ -117,12 +117,8 @@ jobs:
           PY
           ls -la screenshots
           # On a failed UI assertion Xcode attaches the app's element tree; print the relevant part.
-          for f in screenshots/raw/*.txt; do
-            [ -f "$f" ] || continue
-            grep -q "Calendar" "$f" || continue
-            echo "=== ATTACHMENT $f ==="; grep -n -B3 -A3 "Calendar\|Segmented\|Picker" "$f" | head -60 || true
-            break
-          done
+          f="screenshots/App UI hierarchy for com.treidify.png"
+          if [ -f "$f" ]; then echo "=== UI HIERARCHY ==="; grep -n -i -B2 -A2 "calendar\|segment\|picker\|macro" "$f" | head -80; fi
       - name: Print small copies of the screenshots (for review without downloading artifacts)
         if: always()
         working-directory: ios/screenshots
