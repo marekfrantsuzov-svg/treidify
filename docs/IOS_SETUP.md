@@ -80,8 +80,8 @@ a missing table never breaks access checks.
   Rollback. The old code ignores the four new tables, so no database change is needed. Then revert the merge
   commit on `main` when ready.
 - Database problem (unexpected): the new tables can be dropped without touching existing data:
-  `DROP TABLE app_store_notification, app_store_subscription, push_device, user_block;` and delete the row for
-  `0009_ios_app` from `drizzle.__drizzle_migrations`. As a last resort, restore from the `pre-ios-0009` branch.
+  `DROP TABLE app_store_notification, app_store_subscription, push_device, user_block;` and
+  `DELETE FROM drizzle.__drizzle_migrations WHERE created_at = 1798890022622;` (the 0009 entry). As a last resort, restore from the `pre-ios-0009` branch.
 
 ## 4. Google Cloud (console.cloud.google.com › APIs & Services)
 
