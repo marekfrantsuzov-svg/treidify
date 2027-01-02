@@ -80,7 +80,7 @@ final class APIClient: @unchecked Sendable {
         let req = request(e, authenticated: authenticated)
         let result: (Data, URLResponse)
         log.debug("→ \(e.method.rawValue, privacy: .public) \(e.path, privacy: .public)")
-        do { result = try await (session ?? data).data(for: req) }
+        do { result = try await load(req, session: session ?? data, idempotent: e.method == .get) }
         catch let u as URLError where u.code == .cancelled { log.debug("✕ cancelled \(e.path, privacy: .public)"); throw CancellationError() }
         catch let u as URLError { log.error("✕ \(e.path, privacy: .public) \(u.code.rawValue)"); throw APIError.from(urlError: u) }
         catch { log.error("✕ \(e.path, privacy: .public) \(String(describing: error), privacy: .public)"); throw error }
@@ -93,6 +93,18 @@ final class APIClient: @unchecked Sendable {
             throw err
         }
         return (result.0, http)
+    }
+
+    /// A read that stalls on a dead keep-alive connection or drops mid-flight is tried once more on a fresh
+    /// connection, so a screen does not sit on its placeholder until the person pulls to refresh.
+    private func load(_ req: URLRequest, session: URLSession, idempotent: Bool) async throws -> (Data, URLResponse) {
+        do { return try await session.data(for: req) }
+        catch let u as URLError where idempotent && [.timedOut, .networkConnectionLost].contains(u.code) {
+            log.error("↻ \(req.url?.path ?? "", privacy: .public) \(u.code.rawValue)")
+            var again = req
+            again.timeoutInterval = min(req.timeoutInterval, 20)
+            return try await session.data(for: again)
+        }
     }
 
     /// Multipart upload (chart screenshots).
