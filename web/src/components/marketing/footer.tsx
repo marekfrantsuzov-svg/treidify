@@ -29,7 +29,7 @@ export function Footer() {
           ))}
         </div>
         <div className="mt-14 flex flex-col gap-3 border-t border-line pt-6 text-xs text-ink-3 sm:flex-row sm:justify-between">
-          <p>© {new Date().getFullYear()} UP ROAS OÜ. Treidify is a product of UP ROAS OÜ. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} UProas OÜ. Treidify is a product of UProas OÜ. All rights reserved.</p>
           <p>MetaTrader is a trademark of MetaQuotes Ltd. Treidify is independent and not affiliated with MetaQuotes or any broker.</p>
         </div>
       </Container>

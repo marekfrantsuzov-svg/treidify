@@ -13,7 +13,7 @@ Everything here describes what the app actually does; keep it that way when edit
 **Support URL**: https://www.treidify.com/contact
 **Marketing URL**: https://www.treidify.com
 **Privacy Policy URL**: https://www.treidify.com/legal/privacy
-**Copyright**: 2027 UP ROAS OÜ
+**Copyright**: 2027 UProas OÜ
 
 **Description**
 
@@ -132,9 +132,9 @@ Analytics, Community.
 ## Submission checklist
 
 Accounts and legal
-- [ ] Publish from the UP ROAS OÜ organization account; the seller name in App Store Connect must read UP ROAS OÜ.
-- [x] Privacy Policy, Terms and Subscription Terms name UP ROAS OÜ and cover Apple payments and push notifications.
-- [ ] Add UP ROAS OÜ's registry code and registered address to the Privacy Policy (Marek to supply).
+- [ ] Publish from the UProas OÜ organization account (conversion from Individual requested, awaiting Apple); the seller name must match the D-U-N-S record for registry code 14936308.
+- [x] Privacy Policy, Terms and Subscription Terms name UProas OÜ and cover Apple payments and push notifications.
+- [x] Privacy Policy and Terms give UProas OÜ's registry code 14936308 and address Katusepapi tn 4/1, 11412 Tallinn, Estonia.
 - [ ] Provider licences allow display in a mobile app (Twelve Data, Finnhub, MetaApi terms).
 - [ ] Paid Apps agreement, tax and banking active.
 

@@ -7,7 +7,7 @@ export default function Page() {
   return (
     <LegalPage
       title="Subscription Terms"
-      intro="How Treidify's plans, 3-day trial and subscriptions work. Subscriptions are sold by UP ROAS OÜ, the company that operates Treidify."
+      intro="How Treidify's plans, 3-day trial and subscriptions work. Subscriptions are sold by UProas OÜ, the company that operates Treidify."
       sections={[
         { heading: "Plans", body: ["Treidify offers Essential and Premium, monthly or annually, at the prices shown on the Pricing page and at checkout. An account without a plan can sign in but has no paid features."] },
         { heading: "3-day trial", body: ["Each person may have one trial. It lasts 3 days from checkout and requires a valid payment card. Nothing is charged during the trial. Unless you cancel before it ends, your subscription starts automatically at the end of the trial and you are charged the plan price for the period you chose (monthly or yearly). Trial eligibility is tied to you, not your device, so creating additional accounts to repeat the trial is not permitted."] },

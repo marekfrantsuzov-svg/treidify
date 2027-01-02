@@ -9,7 +9,7 @@ export default function Page() {
       title="Privacy Policy"
       intro="Treidify handles financial data, so privacy is designed in, not added on. This policy explains what we collect, why, how long we keep it and the rights you have, including under the EU and UK GDPR."
       sections={[
-        { heading: "Who we are", body: ["Treidify is operated by UP ROAS OÜ, a private limited company registered in Estonia (\"UP ROAS\", \"we\"). UP ROAS OÜ is the controller of personal data processed through treidify.com, app.treidify.com and the Treidify iOS app. For privacy questions or to exercise your rights, contact us through the Contact page or from Settings in the app."] },
+        { heading: "Who we are", body: ["Treidify is operated by UProas OÜ, a private limited company registered in the Estonian Commercial Register under registry code 14936308, with its registered address at Katusepapi tn 4/1, 11412 Tallinn, Estonia (\"UProas\", \"we\"). UProas OÜ is the controller of personal data processed through treidify.com, app.treidify.com and the Treidify iOS app. For privacy questions or to exercise your rights, contact us through the Contact page or from Settings in the app."] },
         { heading: "Data we collect", body: [[
           "Account data: email address, display name, @username, profile picture, country (optional), experience level, followed instruments, time zone and preferences.",
           "Sign-in data: identifiers from Sign in with Apple or Google, hashed passwords for email sign-in, multi-factor settings, session and device information.",
