@@ -7,6 +7,8 @@ import { grantPlan, linkFromOutbox, totp, uniqueEmail } from "./helpers";
  * Intelligence, edits their profile, protects the account with two-step sign-in, and signs back in with it.
  */
 test("sign up, verify, onboard, dashboard, profile, two-step sign-in", async ({ page }, info) => {
+  // The longest journey: on a cold dev server it runs close to the default 90 s, so give it the slow budget.
+  test.slow();
   const email = uniqueEmail(info.project.name);
   const password = "a-long-test-passphrase-42";
   const username = `e2e_${Date.now().toString(36)}${info.project.name[0]}`;
