@@ -52,7 +52,7 @@ final class AppState {
     let lock = BiometricLock()
     let network = NetworkMonitor()
     let store = StoreManager()
-    let push = PushManager.shared
+    let notifier = PushManager.shared
     let auth = AuthService()
     private let api = APIClient.shared
 
@@ -106,8 +106,8 @@ final class AppState {
     func didSignIn() async {
         Haptics.success()
         await refreshMe()
-        await push.refreshStatus()
-        await push.upload()
+        await notifier.refreshStatus()
+        await notifier.upload()
         await store.syncUnfinished()
     }
 
@@ -116,7 +116,7 @@ final class AppState {
     }
 
     func signOut() async {
-        await push.unregister()
+        await notifier.unregister()
         await auth.signOut()
         clearLocal()
     }
@@ -168,8 +168,8 @@ final class AppState {
         guard phase == .ready else { if link != .signIn { pendingLink = link }; return }
         switch link {
         case .dashboard: tab = .dashboard; paths[.dashboard] = []
-        case .markets(let s): tab = .markets; paths[.markets] = s.map { [.instrument($0)] } ?? []
-        case .news(let id): tab = .news; newsSegment = .news; paths[.news] = id.map { [.newsItem($0)] } ?? []
+        case .markets(let s): tab = .markets; paths[.markets] = s.map { [Route.instrument($0)] } ?? []
+        case .news(let id): tab = .news; newsSegment = .news; paths[.news] = id.map { [Route.newsItem($0)] } ?? []
         case .calendar: tab = .news; newsSegment = .calendar; paths[.news] = []
         case .macro: tab = .news; newsSegment = .macro; paths[.news] = []
         case .coach: tab = .coach; paths[.coach] = []

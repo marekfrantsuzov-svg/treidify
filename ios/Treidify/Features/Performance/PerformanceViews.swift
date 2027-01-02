@@ -11,7 +11,7 @@ struct PerformanceView: View {
         @Bindable var app = app
         ScreenScroll(refresh: load) {
             PillPicker(options: periodOptions, selection: $app.period)
-            if case .failed(let e) = state, case .upgradeRequired(let m) = (e as? APIError) {
+            if case .failed(let e) = state, case .upgradeRequired(let m)? = (e as? APIError) {
                 LockedFeatureCard(title: "Advanced analytics", message: m)
             } else {
                 LoadableView(state: state, retry: load) { r in

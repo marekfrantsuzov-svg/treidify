@@ -1,4 +1,5 @@
 import SwiftUI
+import TreidifyCore
 
 // MARK: - Background and surfaces
 
@@ -341,3 +342,6 @@ struct ScreenScroll<Content: View>: View {
         .refreshable { await refresh?() }
     }
 }
+
+/// Text with Markdown links built from a runtime string (a plain String literal with interpolation would not be parsed).
+func markdownText(_ s: String) -> Text { Text(LocalizedStringKey(s)) }

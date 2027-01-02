@@ -7,6 +7,7 @@ import { site } from "@/config/site";
 import { audit } from "./audit";
 import { db, schema } from "./db";
 import { actionEmail, sendEmail } from "./email";
+import { appleClientSecret, appleKeyConfigured } from "./apple/siwa";
 
 const list = (...v: (string | undefined)[]) => v.flatMap((x) => (x ?? "").split(",")).map((x) => x.trim()).filter(Boolean);
 
@@ -22,10 +23,14 @@ const google = process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET
 /**
  * Apple: APPLE_CLIENT_ID is the Services ID used by the website; APPLE_APP_BUNDLE_ID (com.treidify.app) is the
  * audience of ID tokens from native Sign in with Apple. Both are accepted so the same Apple ID reaches the same
- * Treidify account on the web and in the app. APPLE_CLIENT_SECRET is the ES256 client-secret JWT (see docs/IOS_SETUP.md).
+ * Treidify account on the web and in the app. See docs/IOS_SETUP.md.
  */
-const apple = process.env.APPLE_CLIENT_ID && process.env.APPLE_CLIENT_SECRET
-  ? { clientId: process.env.APPLE_CLIENT_ID, clientSecret: process.env.APPLE_CLIENT_SECRET, appBundleIdentifier: process.env.APPLE_APP_BUNDLE_ID, audience: list(process.env.APPLE_CLIENT_ID, process.env.APPLE_APP_BUNDLE_ID) } : undefined;
+const appleClientId = process.env.APPLE_CLIENT_ID || process.env.APPLE_APP_BUNDLE_ID;
+// A fixed APPLE_CLIENT_SECRET expires after at most 6 months; with the key itself (APPLE_TEAM_ID, APPLE_KEY_ID,
+// APPLE_PRIVATE_KEY) the secret is generated when the server starts, so it never goes stale.
+const appleSecret = process.env.APPLE_CLIENT_SECRET || (appleClientId && appleKeyConfigured() ? appleClientSecret(appleClientId) : undefined);
+const apple = appleClientId && appleSecret
+  ? { clientId: appleClientId, clientSecret: appleSecret, appBundleIdentifier: process.env.APPLE_APP_BUNDLE_ID, audience: list(process.env.APPLE_CLIENT_ID, process.env.APPLE_APP_BUNDLE_ID) } : undefined;
 
 export const enabledProviders = { google: Boolean(google), apple: Boolean(apple) };
 

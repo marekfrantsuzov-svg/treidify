@@ -20,8 +20,8 @@ struct TreidifyApp: App {
                     if let url = activity.webpageURL, let link = DeepLink.parse(url) { app.open(link) }
                 }
                 .task { await app.bootstrap() }
-                .onChange(of: app.push.tappedLink) { _, link in
-                    if let link { app.open(link); app.push.tappedLink = nil }
+                .onChange(of: app.notifier.tappedLink) { _, link in
+                    if let link { app.open(link); app.notifier.tappedLink = nil }
                 }
         }
         .onChange(of: scenePhase) { _, p in

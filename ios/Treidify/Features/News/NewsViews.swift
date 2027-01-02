@@ -190,7 +190,7 @@ struct MacroView: View {
 
     var body: some View {
         ScreenScroll(refresh: load) {
-            if case .failed(let e) = state, case .upgradeRequired(let m) = (e as? APIError) {
+            if case .failed(let e) = state, case .upgradeRequired(let m)? = (e as? APIError) {
                 LockedFeatureCard(title: "Macro Desk is part of Premium", message: m)
             } else {
                 LoadableView(state: state, retry: load) { r in

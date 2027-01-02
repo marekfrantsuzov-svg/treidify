@@ -43,7 +43,7 @@ struct OnboardingView: View {
                     bullet("lock.shield", "Read-only connections", "Accounts connect with an investor (read-only) password, so Treidify can read but never trade.")
                 }
                 Toggle(isOn: $acknowledged) {
-                    Text("I understand and accept the [risk disclosure](\(AppConfig.riskURL.absoluteString)).").font(.subheadline).foregroundStyle(Theme.text)
+                    markdownText("I understand and accept the [risk disclosure](\(AppConfig.riskURL.absoluteString)).").font(.subheadline).foregroundStyle(Theme.text)
                 }
                 .tint(Theme.accent)
                 .accessibilityIdentifier("risk-ack")

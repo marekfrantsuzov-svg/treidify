@@ -107,14 +107,14 @@ struct NotificationSettingsView: View {
     var body: some View {
         List {
             Section {
-                switch app.push.status {
+                switch app.notifier.status {
                 case .authorized, .provisional, .ephemeral:
                     Label("Push notifications are on for this iPhone", systemImage: "checkmark.circle.fill").foregroundStyle(Theme.up)
                 case .denied:
                     Text("Notifications are turned off for Treidify in iPhone Settings.")
                     Button("Open iPhone Settings") { if let u = URL(string: UIApplication.openNotificationSettingsURLString) { UIApplication.shared.open(u) } }
                 default:
-                    Button("Turn on push notifications") { Task { if await app.push.requestPermission() { await app.push.upload() } } }
+                    Button("Turn on push notifications") { Task { if await app.notifier.requestPermission() { await app.notifier.upload() } } }
                 }
             } footer: { Text("Choose below which updates may send a push. They always appear in Notifications inside the app.") }
             Section("Send a push for") {
@@ -131,7 +131,7 @@ struct NotificationSettingsView: View {
         .scrollContentBackground(.hidden).background(AppBackground())
         .screen("Notifications", large: false)
         .task {
-            await app.push.refreshStatus()
+            await app.notifier.refreshStatus()
             if let r = try? await APIClient.shared.send(API.notifications, as: NotificationsResponse.self) { prefs = r.prefs }
         }
     }
@@ -357,7 +357,7 @@ struct DeleteAccountView: View {
         Task {
             defer { busy = false }
             do {
-                await app.push.unregister()
+                await app.notifier.unregister()
                 let r = try await APIClient.shared.send(API.deleteMyAccount(password: usesPassword ? password : nil, appleAuthorizationCode: appleCode ?? pendingAppleCode), as: DeleteResult.self)
                 Keychain.delete(Keychain.sessionToken)
                 Haptics.success()

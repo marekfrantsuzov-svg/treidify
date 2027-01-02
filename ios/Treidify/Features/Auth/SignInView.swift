@@ -135,7 +135,7 @@ struct SignInView: View {
 
     private var legal: some View {
         VStack(spacing: 6) {
-            Text("By continuing you agree to the [Terms](\(AppConfig.termsURL.absoluteString)) and [Privacy Policy](\(AppConfig.privacyURL.absoluteString)).")
+            markdownText("By continuing you agree to the [Terms](\(AppConfig.termsURL.absoluteString)) and [Privacy Policy](\(AppConfig.privacyURL.absoluteString)).")
             Text("Treidify does not place trades or give personal investment advice.")
         }
         .font(.caption).foregroundStyle(Theme.text3).multilineTextAlignment(.center)
