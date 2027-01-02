@@ -13,6 +13,8 @@ struct AppBackground: View {
             Circle().fill(Theme.glowIce).frame(width: 300).blur(radius: 120).offset(x: 120, y: 380)
         }
         .ignoresSafeArea()
+        // Decoration only: it extends under bars and pickers and must never take their taps.
+        .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
 }

@@ -12,6 +12,7 @@ struct NewsHubView: View {
             }
             .pickerStyle(.segmented)
             .padding(.horizontal, Space.screen).padding(.bottom, 6)
+            .zIndex(1)
             switch app.newsSegment {
             case .news: NewsListView()
             case .calendar: CalendarView()
