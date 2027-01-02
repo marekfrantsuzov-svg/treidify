@@ -235,7 +235,7 @@ struct MacroView: View {
                     .accessibilityHidden(true)
                 }
                 ForEach(m.facts, id: \.label) { KeyValueRow(key: $0.label, value: $0.value) }
-                if let n = m.next { KeyValueRow(key: n.label, value: n.at) }
+                if let n = m.next { KeyValueRow(key: n.label, value: releaseTime(n.at)) }
             } else {
                 Text(m.message ?? "This source is unavailable right now.").font(.footnote).foregroundStyle(Theme.text3)
             }
@@ -261,4 +261,12 @@ struct MacroView: View {
             }
         }
     }
+}
+
+/// Server release times are ISO-8601 instants; show them in the reader's own time zone.
+func releaseTime(_ iso: String) -> String {
+    let f = ISO8601DateFormatter(); f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+    let g = ISO8601DateFormatter()
+    guard let d = f.date(from: iso) ?? g.date(from: iso) else { return iso }
+    return d.formatted(date: .abbreviated, time: .shortened)
 }

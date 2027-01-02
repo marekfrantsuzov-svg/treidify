@@ -66,7 +66,7 @@ jobs:
           # Compile every API route the app calls before the UI tests start timing.
           TOKEN=$(curl -s -D - -o /dev/null -H 'Content-Type: application/json' -H 'Origin: http://localhost:3000' \
             -d "$CREDS" http://localhost:3000/api/auth/sign-in/email | awk -F': ' 'tolower($1)=="set-auth-token"{print $2}' | tr -d '\r')
-          for p in me dashboard performance journal accounts market macro news calendar coach community community/blocks notifications billing; do
+          for p in me dashboard performance journal accounts market "market/candles?symbol=XAUUSD&tf=1H" macro news calendar coach community community/blocks notifications billing; do
             curl -s -o /dev/null -m 120 -w "%{http_code} $p\n" -H "Authorization: Bearer $TOKEN" "http://localhost:3000/api/mobile/v1/$p" || true
           done
 
