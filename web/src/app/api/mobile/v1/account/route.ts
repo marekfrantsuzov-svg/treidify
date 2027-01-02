@@ -24,8 +24,8 @@ const input = z.object({
  * In-app account deletion (App Store guideline 5.1.1(v)). Deletes everything immediately: MetaApi connections are
  * revoked first, a Stripe subscription is cancelled, Sign in with Apple tokens are revoked, then the user row and
  * every row that references it (profile, synced trades, journal, community content, sessions, devices) is removed.
- * Recent sign-in is required: the password for email accounts, otherwise a session less than 15 minutes old or a
- * fresh Apple re-authentication.
+ * Recent sign-in is required: the password for email accounts, otherwise a session less than 15 minutes old (the app
+ * asks Apple and Google users to sign in again first).
  */
 export const DELETE = mobile(async ({ session, userId, access }, req) => {
   const b = await body(req, input);
@@ -40,7 +40,9 @@ export const DELETE = mobile(async ({ session, userId, access }, req) => {
     const ctx = await auth.$context;
     const cred = linked.find((l) => l.providerId === "credential")!;
     if (!(await ctx.password.verify({ hash: cred.password!, password: b.data.password }))) return fail(401, "That password is not correct.", "reauth_failed");
-  } else if (!fresh && !b.data.appleAuthorizationCode) {
+  } else if (!fresh) {
+    // Apple and Google accounts re-confirm by signing in again in the app, which creates a fresh session. An Apple
+    // authorization code alone is never proof of identity here: it is only used to revoke Apple's tokens.
     return fail(401, "Please sign in again to confirm, then delete your account.", "reauth_required");
   }
 

@@ -1,245 +1,265 @@
-import Observation
 import SwiftUI
 import TreidifyCore
 
-@MainActor
-@Observable
-final class MarketsViewModel {
-    struct Analysis {
-        let candles: [Candle]
-        let bias: BiasResult
-        let levels: LevelAnalysis
-        let fibonacci: FibonacciRetracement?
-        let volatility: VolatilityAnalysis
-        let source: DataSource
-        let freshness: DataFreshness
-        let asOf: Date
-    }
-
-    var instrument: Instrument = .xauusd
-    var timeframe: Timeframe = .h1
-    var showsZones = true
-    private(set) var analysis: Loadable<Analysis> = .loading
-
-    private let market: any MarketDataRepository
-    private let clock = SessionClock()
-
-    init(market: any MarketDataRepository) {
-        self.market = market
-    }
-
-    func load() async {
-        analysis = .loading
-        do {
-            let result = try await market.candles(for: instrument, timeframe: timeframe, count: 200)
-            let now = Date()
-            let candles = result.value
-            analysis = .loaded(Analysis(
-                candles: candles,
-                bias: MarketBiasEngine().evaluate(candles, timeframe: timeframe),
-                levels: LevelDetector().analyze(candles),
-                fibonacci: FibonacciRetracement.latestLeg(in: candles),
-                volatility: VolatilityAnalysis.analyze(candles),
-                source: result.source,
-                freshness: FreshnessPolicy.candles(timeframe).classify(asOf: result.asOf, now: now,
-                                                                       marketOpen: clock.status(at: now).isOpen),
-                asOf: result.asOf))
-        } catch {
-            analysis = .failed(error.localizedDescription)
-        }
-    }
-}
-
+/// Market Overview and AI Market Analysis: the core read (bias, buy and sell zones) and the watchlist.
 struct MarketsView: View {
-    @Environment(AppModel.self) private var app
-    @State private var model: MarketsViewModel?
+    @Environment(AppState.self) private var app
+    @State private var state: Loadable<MarketResponse> = .idle
+    @State private var query = ""
 
     var body: some View {
-        NavigationStack {
-            ZStack {
-                AmbientBackground()
-                ScrollView {
-                    if let model { MarketsContent(model: model) }
-                }
-                .scrollIndicators(.hidden)
-            }
-            .navigationTitle("Markets")
-        }
-        .task(id: app.dataContext) {
-            let vm = MarketsViewModel(market: app.marketData)
-            model = vm
-            await vm.load()
-        }
-    }
-}
-
-private struct MarketsContent: View {
-    @Bindable var model: MarketsViewModel
-
-    var body: some View {
-        VStack(spacing: Spacing.m) {
-            PillPicker(options: Instrument.primary, selection: $model.instrument, title: \.symbol,
-                       accessibilityTitle: "Instrument")
-                .frame(maxWidth: .infinity, alignment: .leading)
-
-            GlassCard {
-                VStack(alignment: .leading, spacing: Spacing.s) {
-                    SectionHeader(title: model.instrument.displayName, subtitle: model.instrument.symbol) {
-                        if let a = model.analysis.value { FreshnessBadge(freshness: a.freshness, source: a.source, asOf: a.asOf) }
-                    }
-                    PillPicker(options: Timeframe.allCases, selection: $model.timeframe, title: \.rawValue,
-                               accessibilityTitle: "Timeframe")
-                    switch model.analysis {
-                    case .loading:
-                        RoundedRectangle(cornerRadius: Radius.inner).fill(Theme.surfaceInset).frame(height: 280)
-                            .overlay { ProgressView() }
-                    case .failed(let message):
-                        UnavailableState(title: "Market data unavailable", message: message)
-                    case .loaded(let a):
-                        CandlestickChartView(candles: a.candles, instrument: model.instrument, timeframe: model.timeframe,
-                                             zones: a.levels.zones, showsZones: model.showsZones, visibleCount: 80, height: 280)
-                        Toggle("Show conditional zones", isOn: $model.showsZones)
-                            .font(.footnote)
-                            .tint(Theme.accent)
-                    }
-                }
-            }
-
-            if case .loaded(let a) = model.analysis {
-                BiasDetailCard(result: a.bias, instrument: model.instrument)
-                LevelsCard(levels: a.levels, instrument: model.instrument)
-                if let fib = a.fibonacci { FibonacciCard(fib: fib, instrument: model.instrument) }
-                VolatilityCard(volatility: a.volatility, timeframe: model.timeframe)
-                Text("Conditional analysis for education. It describes market structure and is not an instruction to buy or sell.")
-                    .font(.caption2)
-                    .foregroundStyle(Theme.textTertiary)
-                    .multilineTextAlignment(.center)
-            }
-        }
-        .padding(.horizontal, Spacing.screenHorizontal)
-        .padding(.bottom, Spacing.xl)
-        .onChange(of: model.instrument) { _, _ in Task { await model.load() } }
-        .onChange(of: model.timeframe) { _, _ in Task { await model.load() } }
-    }
-}
-
-struct BiasDetailCard: View {
-    let result: BiasResult
-    let instrument: Instrument
-
-    var body: some View {
-        GlassCard {
-            VStack(alignment: .leading, spacing: Spacing.s) {
-                SectionHeader(title: "\(result.timeframe.rawValue) structure", subtitle: "Algorithm \(MarketBiasEngine.algorithmVersion)") {
-                    BiasChip(bias: result.bias)
-                }
-                ForEach(Array(result.rationale.enumerated()), id: \.offset) { step in
-                    HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
-                        Text("\(step.offset + 1)")
-                            .font(.caption2.weight(.bold))
-                            .foregroundStyle(Theme.accent)
-                            .frame(width: 18, height: 18)
-                            .background(Theme.accentSoft, in: Circle())
-                        Text(step.element)
-                            .font(.footnote)
-                            .foregroundStyle(Theme.textSecondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-                if let invalidation = result.invalidationDescription {
-                    Label(invalidation, systemImage: "xmark.octagon")
-                        .font(.footnote)
-                        .foregroundStyle(Theme.textPrimary)
-                        .padding(Spacing.s)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(Theme.surfaceInset, in: RoundedRectangle(cornerRadius: Radius.inner, style: .continuous))
-                }
-                Text("Sample: \(result.candleCount) candles.")
-                    .font(.caption2)
-                    .foregroundStyle(Theme.textTertiary)
-            }
-        }
-    }
-}
-
-struct LevelsCard: View {
-    let levels: LevelAnalysis
-    let instrument: Instrument
-
-    var body: some View {
-        GlassCard {
-            VStack(alignment: .leading, spacing: Spacing.s) {
-                SectionHeader(title: "Support, resistance & liquidity", subtitle: levels.atr.map { "ATR(14) \(instrument.format($0))" })
-                if levels.zones.isEmpty {
-                    UnavailableState(title: "No qualifying levels", message: levels.unavailableReason ?? "No zones were found.",
-                                     systemImage: "ruler")
-                } else {
-                    ForEach(levels.zones.sorted { $0.mid > $1.mid }) { zone in
-                        HStack {
-                            RoundedRectangle(cornerRadius: 2).fill(zone.kind.color).frame(width: 4, height: 28)
-                            VStack(alignment: .leading, spacing: 1) {
-                                Text(zone.kind.label).font(.footnote.weight(.semibold)).foregroundStyle(Theme.textPrimary)
-                                Text("\(zone.touches) swing touches")
-                                    .font(.caption2).foregroundStyle(Theme.textTertiary)
-                            }
-                            Spacer()
-                            Text(zone.lower == zone.upper ? instrument.format(zone.lower)
-                                 : "\(instrument.format(zone.lower)) – \(instrument.format(zone.upper))")
-                                .font(.tdNumericSmall)
-                                .foregroundStyle(Theme.textSecondary)
+        ScreenScroll(refresh: load) {
+            LoadableView(state: state, retry: load) { m in
+                coreCard(m.core)
+                let rows = m.overview.filter { query.isEmpty || $0.symbol.localizedCaseInsensitiveContains(query) || $0.name.localizedCaseInsensitiveContains(query) }
+                ForEach(groups(rows), id: \.0) { cat, items in
+                    Card {
+                        SectionTitle(title: cat)
+                        ForEach(items) { r in
+                            Button { Haptics.tap(); app.push(.instrument(r.symbol)) } label: { OverviewRowView(r: r, favorite: m.favorites.contains(r.symbol)) }.buttonStyle(.plain)
                         }
-                        .accessibilityElement(children: .combine)
                     }
-                    Text("Zones cluster confirmed swing points within half an ATR. Liquidity marks equal highs or lows that price has not yet traded through.")
-                        .font(.caption2)
-                        .foregroundStyle(Theme.textTertiary)
                 }
+                if rows.isEmpty && !query.isEmpty { EmptyStateView(icon: "magnifyingglass", title: "No matches", message: "Try a symbol such as XAUUSD or EURUSD.") }
+                RiskFootnote()
             }
+        }
+        .searchable(text: $query, prompt: "Search instruments")
+        .screen("Markets")
+        .task { if state.value == nil { await load() } }
+        .onChange(of: app.network.reconnects) { Task { await load() } }
+        .task {
+            // Prices refresh every minute while the screen is open.
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(60))
+                if app.network.isOnline { await load() }
+            }
+        }
+    }
+
+    private func load() async { await $state.run { try await APIClient.shared.send(API.market, as: MarketResponse.self) } }
+
+    private func groups(_ rows: [OverviewRow]) -> [(String, [OverviewRow])] {
+        var order: [String] = []
+        var map: [String: [OverviewRow]] = [:]
+        for r in rows { if map[r.category] == nil { order.append(r.category) }; map[r.category, default: []].append(r) }
+        return order.map { ($0, map[$0] ?? []) }
+    }
+
+    private func coreCard(_ m: MarketSnapshot) -> some View {
+        Card {
+            HStack { SectionTitle(title: "AI Market Analysis"); DataStatusBadge(mode: m.mode, freshness: m.freshness) }
+            if let o = m.overall {
+                HStack(alignment: .top) { BiasChip(bias: o.bias); Text(o.detail).font(.footnote).foregroundStyle(Theme.text2) }
+            }
+            ForEach(m.instruments) { i in
+                Button { Haptics.tap(); app.push(.instrument(i.symbol)) } label: { InstrumentRow(i: i) }.buttonStyle(.plain)
+            }
+            if m.isSample { Text(m.message ?? "Live prices aren’t connected right now. These figures are labelled examples, not market prices.").font(.caption).foregroundStyle(Theme.warn) }
+            SourceLine(source: m.vendor, time: m.asOf)
         }
     }
 }
 
-struct FibonacciCard: View {
-    let fib: FibonacciRetracement
-    let instrument: Instrument
+struct OverviewRowView: View {
+    let r: OverviewRow
+    var favorite = false
+    var body: some View {
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 4) {
+                    Text(r.symbol).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text)
+                    if favorite { Image(systemName: "star.fill").font(.caption2).foregroundStyle(Theme.warn) }
+                    if r.status == "sample" { Badge(text: "Example", color: Theme.warn) }
+                }
+                Text(r.name).font(.caption).foregroundStyle(Theme.text3).lineLimit(1)
+            }
+            Spacer()
+            if let s = r.spark, s.count > 1 { Sparkline(values: s).frame(width: 60, height: 24) }
+            VStack(alignment: .trailing, spacing: 2) {
+                Text(Fmt.price(r.price, digits: r.digits)).font(.subheadline.monospacedDigit()).foregroundStyle(Theme.text)
+                Text(Fmt.change(percent: r.changePct)).font(.caption.monospacedDigit()).foregroundStyle(Theme.pnl(r.changePct))
+            }
+            .frame(minWidth: 76, alignment: .trailing)
+        }
+        .padding(.vertical, 4)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// One instrument: live candles with buy/sell zones, bias and score breakdown, multi-timeframe trend, notes,
+/// invalidation and limitations.
+struct InstrumentDetailView: View {
+    let symbol: String
+    @Environment(AppState.self) private var app
+    @State private var intel: Loadable<Instrument> = .idle
+    @State private var series: Loadable<CandleSeries> = .idle
+    @State private var tf = "1H"
 
     var body: some View {
-        GlassCard {
-            VStack(alignment: .leading, spacing: Spacing.xs) {
-                SectionHeader(title: "Fibonacci retracement",
-                              subtitle: "Latest \(fib.direction == .up ? "up" : "down") leg \(instrument.format(fib.swingLow.price)) – \(instrument.format(fib.swingHigh.price))")
-                ForEach(fib.levels) { level in
-                    HStack {
-                        Text(level.label).font(.footnote.weight(.medium)).foregroundStyle(Theme.textSecondary)
+        ScreenScroll(refresh: { await loadAll() }) {
+            chartCard
+            LoadableView(state: intel, retry: loadIntel) { i in analysis(i) }
+            RiskFootnote()
+        }
+        .screen(symbol, large: false)
+        .task { await loadAll() }
+        .task(id: tf) { await loadCandles() }
+    }
+
+    private func loadAll() async { async let a: () = loadIntel(); async let b: () = loadCandles(); _ = await (a, b) }
+
+    private func loadIntel() async {
+        await $intel.run {
+            let m = try await APIClient.shared.send(API.market, as: MarketResponse.self)
+            if let i = m.core.instruments.first(where: { $0.symbol == symbol }) { return i }
+            let d = try await APIClient.shared.send(API.desk([symbol]), as: DeskResponse.self)
+            guard let i = d.items.first else { throw APIError.notFound(message: "No analysis for \(symbol) right now.") }
+            return i
+        }
+    }
+
+    private func loadCandles() async {
+        await $series.run { try await APIClient.shared.send(API.candles(symbol: symbol, timeframe: tf), as: CandleSeries.self) }
+    }
+
+    private var chartCard: some View {
+        Card {
+            PillPicker(options: [("5M", "5M"), ("15M", "15M"), ("1H", "1H"), ("4H", "4H"), ("1D", "1D")], selection: $tf)
+            switch series {
+            case .idle, .loading: Skeleton(height: 260)
+            case .failed(let e): ErrorStateView(error: e) { Task { await loadCandles() } }
+            case .loaded(let s, let err):
+                if let err { StaleBanner(error: err) }
+                if s.candles.isEmpty {
+                    Text("No bars for this timeframe yet.").font(.footnote).foregroundStyle(Theme.text3).frame(height: 120)
+                } else {
+                    CandleChart(candles: Array(s.candles.suffix(120)), zones: intel.value?.zones.filter { ["1H", "4H", tf].contains($0.timeframe) } ?? [], digits: s.digits ?? intel.value?.digits ?? 2)
+                        .frame(height: 280)
+                }
+                HStack {
+                    SourceLine(source: [s.vendor, s.savedCopy == true ? "saved copy" : nil].compactMap { $0 }.joined(separator: " · "), time: s.lastBarAt ?? s.fetchedAt)
+                    if let f = s.freshness { Spacer(); DataStatusBadge(mode: "live", freshness: f) }
+                }
+            }
+        }
+    }
+
+    @ViewBuilder private func analysis(_ i: Instrument) -> some View {
+        Card {
+            HStack(alignment: .firstTextBaseline) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(i.name).font(.footnote).foregroundStyle(Theme.text3)
+                    Text(Fmt.price(i.lastPrice, digits: i.digits)).font(.tFigure).foregroundStyle(Theme.text)
+                    Text(Fmt.change(percent: i.changePct)).font(.subheadline.monospacedDigit()).foregroundStyle(Theme.pnl(i.changePct))
+                }
+                Spacer()
+                VStack(alignment: .trailing, spacing: 6) {
+                    BiasChip(bias: i.bias)
+                    if let s = i.score { Text("Score \(Fmt.number(s, decimals: 0))").font(.caption.monospacedDigit()).foregroundStyle(Theme.text2) }
+                    if let c = i.confidence { Text("\(c.capitalized) confidence").font(.caption).foregroundStyle(Theme.text3) }
+                }
+            }
+            HStack(spacing: 8) {
+                trend("4H", i.trends.h4); trend("1H", i.trends.h1); trend("15M", i.trends.m15); trend("5M", i.trends.m5)
+            }
+            if i.status == "sample" || i.status == "unavailable" || i.status == "error" {
+                Text(i.message ?? "Live data is unavailable for this instrument.").font(.caption).foregroundStyle(Theme.warn)
+            }
+            SourceLine(source: i.freshness, time: i.asOf)
+        }
+        if !i.zones.isEmpty {
+            Card {
+                SectionTitle(title: "Buy and sell zones")
+                ForEach(i.zones) { z in ZoneView(z: z, digits: i.digits) }
+            }
+        }
+        if !i.notes.isEmpty {
+            Card {
+                SectionTitle(title: "What the analysis sees")
+                ForEach(i.notes) { n in
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text("\(n.title) · \(n.timeframe)").font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text)
+                        Text(n.text).font(.footnote).foregroundStyle(Theme.text2)
+                    }
+                    .padding(.vertical, 3)
+                }
+            }
+        }
+        if !i.components.isEmpty {
+            Card {
+                SectionTitle(title: "Score breakdown")
+                ForEach(i.components) { c in
+                    HStack(alignment: .top) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(c.label).font(.footnote.weight(.semibold)).foregroundStyle(Theme.text)
+                            Text(c.detail).font(.caption).foregroundStyle(Theme.text3)
+                        }
                         Spacer()
-                        Text(instrument.format(level.price)).font(.tdNumericSmall).foregroundStyle(Theme.textPrimary)
+                        Text(c.value.map { $0 > 0 ? "+\(Fmt.number($0 * c.weight, decimals: 0))" : Fmt.number($0 * c.weight, decimals: 0) } ?? "—")
+                            .font(.footnote.monospacedDigit()).foregroundStyle(Theme.pnl(c.value))
                     }
                     .accessibilityElement(children: .combine)
                 }
             }
         }
-    }
-}
-
-struct VolatilityCard: View {
-    let volatility: VolatilityAnalysis
-    let timeframe: Timeframe
-
-    var body: some View {
-        GlassCard {
-            VStack(alignment: .leading, spacing: Spacing.s) {
-                SectionHeader(title: "Volatility", subtitle: "\(timeframe.rawValue) ATR(14) versus last \(volatility.sampleSize) values")
-                HStack(spacing: Spacing.xs) {
-                    MetricTile(title: "Regime", value: volatility.regime.label)
-                    MetricTile(title: "ATR % of price", value: volatility.atrPercent.map { Formatters.decimal($0, digits: 3) + "%" } ?? "—")
-                    MetricTile(title: "Percentile", value: volatility.percentile.map { Formatters.decimal($0, digits: 0) } ?? "—")
-                }
+        Card {
+            SectionTitle(title: "Risk context")
+            if let inv = i.invalidation { KeyValueText(key: "Invalidation", text: inv) }
+            if let v = i.volatility { KeyValueText(key: "Volatility", text: v) }
+            if let f = i.fib, !f.levels.isEmpty {
+                KeyValueText(key: "Fibonacci (\(f.direction))", text: f.levels.map { "\(Fmt.number($0.ratio * 100, decimals: 1))% \(Fmt.price($0.price, digits: i.digits))" }.joined(separator: " · "))
             }
+            ForEach(i.limitations, id: \.self) { l in Label(l, systemImage: "info.circle").font(.caption).foregroundStyle(Theme.text3) }
         }
     }
+
+    private func trend(_ tf: String, _ t: String?) -> some View {
+        VStack(spacing: 3) {
+            Text(tf).font(.caption2.weight(.semibold)).foregroundStyle(Theme.text3)
+            Image(systemName: t == "bullish" ? "arrow.up.right" : t == "bearish" ? "arrow.down.right" : "arrow.right").font(.caption.weight(.bold)).foregroundStyle(Theme.bias(t))
+        }
+        .frame(maxWidth: .infinity).padding(.vertical, 8)
+        .background(Theme.surfaceInset, in: RoundedRectangle(cornerRadius: 10))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(tf) trend \(t ?? "unclear")")
+    }
 }
 
-#Preview("Markets") {
-    MarketsView()
-        .environment(AppModel.preview())
+struct ZoneView: View {
+    let z: Instrument.Zone
+    let digits: Int
+    @State private var open = false
+    var body: some View {
+        DisclosureGroup(isExpanded: $open) {
+            VStack(alignment: .leading, spacing: 6) {
+                ForEach(z.reasons, id: \.self) { Label($0, systemImage: "checkmark.circle").font(.caption).foregroundStyle(Theme.text2) }
+                KeyValueText(key: "Confirmation", text: z.confirmation)
+                KeyValueText(key: "Invalidation", text: z.invalidationText)
+            }
+            .padding(.top, 6)
+        } label: {
+            HStack {
+                Badge(text: z.side == "buy" ? "BUY" : "SELL", color: z.side == "buy" ? Theme.up : Theme.down)
+                Text("\(Fmt.price(z.lower, digits: digits)) – \(Fmt.price(z.upper, digits: digits))").font(.subheadline.monospacedDigit()).foregroundStyle(Theme.text)
+                Spacer()
+                Text("\(z.timeframe) · \(z.status)").font(.caption).foregroundStyle(Theme.text3)
+            }
+        }
+        .tint(Theme.text3)
+        .padding(.vertical, 3)
+    }
+}
+
+struct KeyValueText: View {
+    let key: String
+    let text: String
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(key).font(.caption.weight(.semibold)).foregroundStyle(Theme.text3)
+            Text(text).font(.footnote).foregroundStyle(Theme.text2)
+        }
+        .accessibilityElement(children: .combine)
+    }
 }

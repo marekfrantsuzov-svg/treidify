@@ -23,7 +23,10 @@ async function outboxLink(api: APIRequestContext, email: string, part: string) {
 }
 
 async function signUpAndToken(base: string, name: string) {
-  const anon = await pwRequest.newContext({ baseURL: base });
+  // Each simulated phone gets its own client address, so these sign-ups don't use up the per-IP sign-up limit the
+  // browser journeys in the same run depend on (Better Auth keys its rate limits on x-forwarded-for).
+  const ip = `10.77.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250) + 1}`;
+  const anon = await pwRequest.newContext({ baseURL: base, extraHTTPHeaders: { "x-forwarded-for": ip } });
   const email = uniqueEmail("ios");
   const up = await anon.post("/api/auth/sign-up/email", { data: { name, email, password: PASSWORD }, headers: ORIGIN });
   expect(up.status(), await up.text()).toBe(200);
@@ -31,7 +34,7 @@ async function signUpAndToken(base: string, name: string) {
   await anon.get(verify, { maxRedirects: 0 });
   await anon.dispose();
   // A brand-new context: no cookies, exactly like the app's URLSession with its own storage.
-  const app = await pwRequest.newContext({ baseURL: base });
+  const app = await pwRequest.newContext({ baseURL: base, extraHTTPHeaders: { "x-forwarded-for": ip } });
   const si = await app.post("/api/auth/sign-in/email", { data: { email, password: PASSWORD }, headers: ORIGIN });
   expect(si.status(), await si.text()).toBe(200);
   const token = si.headers()["set-auth-token"] ?? (await si.json()).token;

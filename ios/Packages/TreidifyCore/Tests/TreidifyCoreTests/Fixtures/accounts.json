@@ -1,0 +1,1 @@
+{"accounts":[{"id":"2c259ba6-be6d-4e89-ac2b-6d87b2470ae6","label":"Sample MT5 account","platform":"mt5","login":"SAMPLE","server":"Sample-Server","broker":"Sample broker","currency":"USD","sample":true,"status":null,"lastSyncAt":null,"lastError":null,"lastErrorAt":null,"accessMode":null}],"limit":2,"syncAvailable":false}

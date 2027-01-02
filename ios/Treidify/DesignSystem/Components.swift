@@ -1,310 +1,343 @@
 import SwiftUI
-import TreidifyCore
 
-/// Visible label for generated data. Required wherever `DataSource.isDemo` is true.
-struct DemoBadge: View {
+// MARK: - Background and surfaces
+
+/// The web's ambient background: near-black with a violet and a pink glow (light: soft lavender).
+struct AppBackground: View {
     var body: some View {
-        Text("DEMO")
-            .font(.caption2.weight(.bold))
-            .tracking(0.6)
-            .foregroundStyle(Theme.warning)
-            .padding(.horizontal, 6)
-            .padding(.vertical, 2)
-            .background(Theme.warning.opacity(0.14), in: Capsule())
-            .accessibilityLabel("Demo data")
+        ZStack {
+            LinearGradient(colors: [Theme.bg0, Theme.bg1], startPoint: .top, endPoint: .bottom)
+            Circle().fill(Theme.glowA).frame(width: 420).blur(radius: 120).offset(x: -140, y: -300)
+            Circle().fill(Theme.glowB).frame(width: 360).blur(radius: 120).offset(x: 170, y: -140)
+            Circle().fill(Theme.glowIce).frame(width: 300).blur(radius: 120).offset(x: 120, y: 380)
+        }
+        .ignoresSafeArea()
+        .accessibilityHidden(true)
     }
 }
 
-/// Data state + provenance, shown on every live-data component.
-struct FreshnessBadge: View {
-    let freshness: DataFreshness
-    var source: DataSource?
-    var asOf: Date?
+/// Glass card, the web's `.dcard`.
+struct Card<Content: View>: View {
+    var padding: CGFloat = Space.m
+    @ViewBuilder var content: Content
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
     var body: some View {
-        HStack(spacing: 6) {
-            if source?.isDemo == true { DemoBadge() }
-            HStack(spacing: 4) {
-                if freshness == .loading {
-                    ProgressView().controlSize(.mini)
-                } else {
-                    Circle().fill(freshness.color).frame(width: 6, height: 6)
-                }
-                // Demo fixtures are never labelled "Live".
-                Text(source?.isDemo == true && freshness == .live ? "Simulated" : freshness.label)
+        VStack(alignment: .leading, spacing: Space.s) { content }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(padding)
+            .background {
+                RoundedRectangle(cornerRadius: Radius.card, style: .continuous)
+                    .fill(reduceTransparency ? AnyShapeStyle(Theme.surfaceTop) : AnyShapeStyle(Theme.surface))
+                    .background(reduceTransparency ? nil : RoundedRectangle(cornerRadius: Radius.card, style: .continuous).fill(.ultraThinMaterial))
             }
-            .font(.caption2.weight(.semibold))
-            .foregroundStyle(Theme.textSecondary)
-            if let asOf, freshness.isUsable {
-                Text(asOf, style: .time)
-                    .font(.caption2)
-                    .foregroundStyle(Theme.textTertiary)
-            }
-        }
-        .accessibilityElement(children: .combine)
+            .overlay(RoundedRectangle(cornerRadius: Radius.card, style: .continuous).strokeBorder(Theme.border, lineWidth: 1))
+            .shadow(color: .black.opacity(0.18), radius: 18, y: 10)
     }
 }
 
-/// Footer line naming the provider and update time.
-struct SourceFootnote: View {
-    let source: DataSource?
-    var asOf: Date?
-
-    var body: some View {
-        if let source {
-            HStack(spacing: 4) {
-                Image(systemName: source.isDemo ? "flask" : "antenna.radiowaves.left.and.right")
-                    .imageScale(.small)
-                Text(source.name)
-                if let asOf {
-                    Text("·")
-                    Text(asOf, format: .dateTime.hour().minute())
-                }
-            }
-            .font(.caption2)
-            .foregroundStyle(Theme.textTertiary)
-            .accessibilityElement(children: .combine)
-            .accessibilityLabel("Source \(source.name)")
-        }
-    }
-}
-
-struct DemoModeBanner: View {
-    var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
-            DemoBadge()
-            Text("Demo mode. Prices, news, calendar and account figures are generated samples, not live data.")
-                .font(.footnote)
-                .foregroundStyle(Theme.textSecondary)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .padding(Spacing.s)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.warning.opacity(0.08), in: RoundedRectangle(cornerRadius: Radius.inner, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: Radius.inner, style: .continuous).strokeBorder(Theme.warning.opacity(0.25), lineWidth: 0.5)
-        }
-        .accessibilityElement(children: .combine)
-    }
-}
-
-struct SectionHeader<Trailing: View>: View {
+struct SectionTitle: View {
     let title: String
-    var subtitle: String?
-    @ViewBuilder var trailing: Trailing
-
+    var trailing: String? = nil
     var body: some View {
         HStack(alignment: .firstTextBaseline) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title)
-                    .font(.tdSectionTitle)
-                    .foregroundStyle(Theme.textPrimary)
-                    .accessibilityAddTraits(.isHeader)
-                if let subtitle {
-                    Text(subtitle)
-                        .font(.tdFootnote)
-                        .foregroundStyle(Theme.textTertiary)
-                }
-            }
-            Spacer(minLength: Spacing.xs)
-            trailing
+            Text(title).font(.tHeadline).foregroundStyle(Theme.text)
+            Spacer()
+            if let trailing { Text(trailing).font(.tCaption).foregroundStyle(Theme.text3) }
         }
+        .accessibilityAddTraits(.isHeader)
     }
 }
 
-extension SectionHeader where Trailing == EmptyView {
-    init(title: String, subtitle: String? = nil) {
-        self.init(title: title, subtitle: subtitle) { EmptyView() }
-    }
-}
+// MARK: - Buttons
 
-struct MetricTile: View {
+struct PrimaryButton: View {
     let title: String
-    let value: String
-    var detail: String?
-    var tone: Color = Theme.textPrimary
+    var icon: String? = nil
+    var loading = false
+    var action: () -> Void
+    @Environment(\.isEnabled) private var enabled
 
     var body: some View {
-        InsetSurface {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(title)
-                    .font(.tdCaption)
-                    .foregroundStyle(Theme.textTertiary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-                Text(value)
-                    .font(.tdNumeric)
-                    .foregroundStyle(tone)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                if let detail {
-                    Text(detail)
-                        .font(.caption2)
-                        .foregroundStyle(Theme.textTertiary)
-                        .lineLimit(2)
-                }
+        Button { Haptics.tap(); action() } label: {
+            HStack(spacing: 8) {
+                if loading { ProgressView().tint(.white) } else if let icon { Image(systemName: icon) }
+                Text(title).fontWeight(.semibold)
             }
+            .frame(maxWidth: .infinity, minHeight: 50)
+            .foregroundStyle(.white)
+            .background(Theme.gradient.opacity(enabled ? 1 : 0.45), in: RoundedRectangle(cornerRadius: 15, style: .continuous))
+            .shadow(color: Theme.violet.opacity(enabled ? 0.45 : 0), radius: 14, y: 6)
         }
-        .accessibilityElement(children: .combine)
+        .buttonStyle(PressStyle())
+        .disabled(loading)
+    }
+}
+
+struct SecondaryButton: View {
+    let title: String
+    var icon: String? = nil
+    var role: ButtonRole? = nil
+    var action: () -> Void
+    var body: some View {
+        Button(role: role) { Haptics.tap(); action() } label: {
+            HStack(spacing: 8) {
+                if let icon { Image(systemName: icon) }
+                Text(title).fontWeight(.medium)
+            }
+            .frame(maxWidth: .infinity, minHeight: 48)
+            .foregroundStyle(role == .destructive ? Theme.down : Theme.text)
+            .background(Theme.surfaceInset, in: RoundedRectangle(cornerRadius: 15, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 15, style: .continuous).strokeBorder(Theme.borderStrong))
+        }
+        .buttonStyle(PressStyle())
+    }
+}
+
+/// Lift-and-press feedback like the web's `.press`.
+struct PressStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.97 : 1)
+            .animation(.spring(response: 0.25, dampingFraction: 0.7), value: configuration.isPressed)
+    }
+}
+
+// MARK: - Badges and chips
+
+struct Badge: View {
+    let text: String
+    var color: Color = Theme.accent
+    var icon: String? = nil
+    var body: some View {
+        HStack(spacing: 4) {
+            if let icon { Image(systemName: icon).imageScale(.small) }
+            Text(text)
+        }
+        .font(.caption2.weight(.semibold))
+        .padding(.horizontal, 8).padding(.vertical, 4)
+        .foregroundStyle(color)
+        .background(color.opacity(0.14), in: Capsule())
+    }
+}
+
+/// Always shown next to figures that are not live: Sample, Delayed, Stale, Market closed, Live.
+struct DataStatusBadge: View {
+    let mode: String?
+    var freshness: String? = nil
+    var body: some View {
+        switch (mode, freshness) {
+        case ("sample", _): Badge(text: "Sample data", color: Theme.warn, icon: "flask")
+        case ("error", _): Badge(text: "Unavailable", color: Theme.down, icon: "exclamationmark.triangle")
+        case (_, "delayed"): Badge(text: "Delayed", color: Theme.warn, icon: "clock")
+        case (_, "stale"): Badge(text: "Stale", color: Theme.down, icon: "clock.badge.exclamationmark")
+        case (_, "closed"): Badge(text: "Market closed", color: Theme.text3, icon: "moon")
+        default: Badge(text: "Live", color: Theme.up, icon: "dot.radiowaves.left.and.right")
+        }
     }
 }
 
 struct BiasChip: View {
-    let bias: MarketBias
-    var compact = false
+    let bias: String?
+    var body: some View {
+        let label = (bias ?? "—").capitalized
+        Text(label == "Insufficient" ? "Not enough data" : label)
+            .font(.caption.weight(.semibold))
+            .padding(.horizontal, 10).padding(.vertical, 5)
+            .foregroundStyle(Theme.bias(bias))
+            .background(Theme.bias(bias).opacity(0.13), in: Capsule())
+            .accessibilityLabel("Bias \(label)")
+    }
+}
+
+/// Segmented control with the web's sliding pill.
+struct PillPicker<T: Hashable>: View {
+    let options: [(T, String)]
+    @Binding var selection: T
+    @Namespace private var ns
 
     var body: some View {
         HStack(spacing: 4) {
-            Image(systemName: bias.symbolName)
-                .font(.caption2.weight(.bold))
-            if !compact {
-                Text(bias == .insufficientData ? "No data" : bias.label)
-                    .font(.caption.weight(.semibold))
-                    .lineLimit(1)
-            }
-        }
-        .foregroundStyle(bias.color)
-        .padding(.horizontal, compact ? 6 : 8)
-        .padding(.vertical, 4)
-        .background(bias.color.opacity(0.13), in: Capsule())
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(bias.label)
-    }
-}
-
-struct ChangeLabel: View {
-    let change: Double
-    let percent: Double
-    var precision = 2
-
-    var body: some View {
-        let tone = change > 0 ? Theme.bullish : change < 0 ? Theme.bearish : Theme.neutral
-        HStack(spacing: 3) {
-            Image(systemName: change > 0 ? "arrow.up" : change < 0 ? "arrow.down" : "minus")
-                .font(.caption2.weight(.bold))
-            Text(Formatters.signed(change, precision: precision))
-            Text("(\(Formatters.signedPercent(percent)))")
-        }
-        .font(.tdNumericSmall)
-        .foregroundStyle(tone)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(change >= 0 ? "Up" : "Down") \(Formatters.signedPercent(percent))")
-    }
-}
-
-/// Capsule segmented control with a sliding selection and filter feedback.
-struct PillPicker<Option: Hashable>: View {
-    let options: [Option]
-    @Binding var selection: Option
-    let title: (Option) -> String
-    var accessibilityTitle: String = "Options"
-    /// Stretch segments to fill the available width (segmented-control style).
-    var fillsWidth = false
-
-    @Environment(AppModel.self) private var app
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Namespace private var namespace
-
-    var body: some View {
-        HStack(spacing: 2) {
-            ForEach(options, id: \.self) { option in
-                let selected = option == selection
+            ForEach(options, id: \.0) { value, label in
                 Button {
-                    guard option != selection else { return }
-                    app.feedback.play(.filterSelect)
-                    withAnimation(reduceMotion ? nil : .spring(response: 0.32, dampingFraction: 0.85)) {
-                        selection = option
-                    }
+                    Haptics.select()
+                    withAnimation(.spring(response: 0.32, dampingFraction: 0.82)) { selection = value }
                 } label: {
-                    Text(title(option))
-                        .font(.footnote.weight(selected ? .semibold : .medium))
-                        .foregroundStyle(selected ? Theme.textPrimary : Theme.textSecondary)
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 6)
-                        .frame(minWidth: 36, maxWidth: fillsWidth ? .infinity : nil, minHeight: 32)
+                    Text(label)
+                        .font(.footnote.weight(.semibold))
+                        .padding(.vertical, 7).frame(maxWidth: .infinity)
+                        .foregroundStyle(selection == value ? Color.white : Theme.text2)
                         .background {
-                            if selected {
-                                Capsule()
-                                    .fill(Theme.surfaceOpaque)
-                                    .shadow(color: Theme.shadow, radius: 4, y: 1)
-                                    .matchedGeometryEffect(id: "pill", in: namespace)
-                            }
+                            if selection == value { Capsule().fill(Theme.gradient).matchedGeometryEffect(id: "pill", in: ns) }
                         }
-                        .contentShape(Capsule())
                 }
                 .buttonStyle(.plain)
-                .accessibilityAddTraits(selected ? .isSelected : [])
+                .accessibilityAddTraits(selection == value ? .isSelected : [])
             }
         }
-        .padding(3)
-        .background(fillsWidth ? AnyShapeStyle(.ultraThinMaterial) : AnyShapeStyle(Theme.surfaceInset), in: Capsule())
-        .overlay { if fillsWidth { Capsule().strokeBorder(Theme.hairline, lineWidth: 0.5) } }
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel(accessibilityTitle)
+        .padding(4)
+        .background(Theme.surfaceInset, in: Capsule())
+        .overlay(Capsule().strokeBorder(Theme.border))
     }
 }
 
-/// Subtle press response used by all tappable cards and buttons.
-struct PressableButtonStyle: ButtonStyle {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+// MARK: - Figures
 
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.975 : 1)
-            .opacity(configuration.isPressed ? 0.88 : 1)
-            .animation(.easeOut(duration: 0.16), value: configuration.isPressed)
-    }
-}
-
-struct PrimaryButtonStyle: ButtonStyle {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(.body.weight(.semibold))
-            .foregroundStyle(.white)
-            .frame(maxWidth: .infinity, minHeight: 50)
-            .background(
-                LinearGradient(colors: [Theme.accent, Theme.accent.opacity(0.85)], startPoint: .top, endPoint: .bottom),
-                in: Capsule()
-            )
-            .overlay { Capsule().strokeBorder(Color.white.opacity(0.18), lineWidth: 0.5) }
-            .shadow(color: Theme.accent.opacity(0.25), radius: 10, y: 4)
-            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.98 : 1)
-            .animation(.easeOut(duration: 0.15), value: configuration.isPressed)
-    }
-}
-
-struct SecondaryButtonStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(.body.weight(.semibold))
-            .foregroundStyle(Theme.accent)
-            .frame(maxWidth: .infinity, minHeight: 46)
-            .background(Theme.accentSoft, in: Capsule())
-            .opacity(configuration.isPressed ? 0.75 : 1)
-    }
-}
-
-/// Standard empty / unavailable state inside a card.
-struct UnavailableState: View {
-    let title: String
-    let message: String
-    var systemImage = "exclamationmark.icloud"
-
+struct StatTile: View {
+    let label: String
+    let value: String
+    var tint: Color = Theme.text
+    var footnote: String? = nil
     var body: some View {
-        HStack(alignment: .top, spacing: Spacing.s) {
-            Image(systemName: systemImage)
-                .font(.title3)
-                .foregroundStyle(Theme.textTertiary)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.textPrimary)
-                Text(message).font(.footnote).foregroundStyle(Theme.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+        VStack(alignment: .leading, spacing: 4) {
+            Text(label).font(.caption).foregroundStyle(Theme.text3)
+            Text(value).font(.tFigureSmall).foregroundStyle(tint).lineLimit(1).minimumScaleFactor(0.6)
+            if let footnote { Text(footnote).font(.caption2).foregroundStyle(Theme.text3).lineLimit(2) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(12)
+        .background(Theme.surfaceInset, in: RoundedRectangle(cornerRadius: Radius.inner, style: .continuous))
         .accessibilityElement(children: .combine)
+    }
+}
+
+struct KeyValueRow: View {
+    let key: String
+    let value: String
+    var tint: Color = Theme.text
+    var body: some View {
+        HStack {
+            Text(key).foregroundStyle(Theme.text2)
+            Spacer()
+            Text(value).foregroundStyle(tint).monospacedDigit()
+        }
+        .font(.subheadline)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+// MARK: - States
+
+/// Shimmering placeholder while loading.
+struct Skeleton: View {
+    var height: CGFloat = 16
+    var width: CGFloat? = nil
+    @State private var phase: CGFloat = -1
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    var body: some View {
+        RoundedRectangle(cornerRadius: 8, style: .continuous)
+            .fill(Theme.surfaceInset)
+            .overlay {
+                if !reduceMotion {
+                    GeometryReader { g in
+                        LinearGradient(colors: [.clear, Theme.edge.opacity(0.6), .clear], startPoint: .leading, endPoint: .trailing)
+                            .frame(width: g.size.width * 0.6)
+                            .offset(x: phase * g.size.width)
+                    }
+                    .clipped()
+                }
+            }
+            .frame(width: width, height: height)
+            .onAppear { withAnimation(.linear(duration: 1.3).repeatForever(autoreverses: false)) { phase = 1.4 } }
+            .accessibilityHidden(true)
+    }
+}
+
+struct SkeletonCard: View {
+    var lines = 3
+    var body: some View {
+        Card {
+            Skeleton(height: 14, width: 120)
+            ForEach(0..<lines, id: \.self) { i in Skeleton(height: i == 0 ? 34 : 12, width: i == 0 ? 180 : nil) }
+        }
+        .accessibilityElement()
+        .accessibilityLabel("Loading")
+    }
+}
+
+struct ErrorStateView: View {
+    let error: Error
+    var retry: (() -> Void)? = nil
+    var body: some View {
+        let api = error as? APIErrorConvertible
+        Card {
+            Label(api?.title ?? "Something went wrong", systemImage: api?.icon ?? "exclamationmark.triangle")
+                .font(.tHeadline).foregroundStyle(Theme.text)
+            Text(error.localizedDescription).font(.subheadline).foregroundStyle(Theme.text2)
+            if let retry, api?.retryable ?? true {
+                Button("Try again") { Haptics.tap(); retry() }.font(.subheadline.weight(.semibold)).foregroundStyle(Theme.accent)
+            }
+        }
+    }
+}
+
+struct EmptyStateView: View {
+    let icon: String
+    let title: String
+    let message: String
+    var actionTitle: String? = nil
+    var action: (() -> Void)? = nil
+    var body: some View {
+        Card {
+            Image(systemName: icon).font(.title2).foregroundStyle(Theme.accent)
+            Text(title).font(.tHeadline).foregroundStyle(Theme.text)
+            Text(message).font(.subheadline).foregroundStyle(Theme.text2)
+            if let actionTitle, let action { Button(actionTitle) { Haptics.tap(); action() }.font(.subheadline.weight(.semibold)).foregroundStyle(Theme.accent) }
+        }
+    }
+}
+
+/// A Premium feature on a plan without it: the card keeps its place and says how to get it.
+struct LockedFeatureCard: View {
+    let title: String
+    let message: String
+    @Environment(AppState.self) private var app
+    var body: some View {
+        Card {
+            Label(title, systemImage: "lock.fill").font(.tHeadline).foregroundStyle(Theme.text)
+            Text(message).font(.subheadline).foregroundStyle(Theme.text2)
+            Button("See plans") { app.open(.plan) }.font(.subheadline.weight(.semibold)).foregroundStyle(Theme.accent)
+        }
+    }
+}
+
+/// Source and time under every data panel, as on the web ("Source · updated 2 min ago").
+struct SourceLine: View {
+    let source: String?
+    let time: Date?
+    var body: some View {
+        HStack(spacing: 4) {
+            Image(systemName: "info.circle")
+            Text([source, time.map { "updated " + Fmt.relative($0) }].compactMap { $0 }.joined(separator: " · "))
+                .lineLimit(2)
+        }
+        .font(.caption2)
+        .foregroundStyle(Theme.text3)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// The risk line shown under analysis screens.
+struct RiskFootnote: View {
+    var body: some View {
+        Text("Treidify provides market analysis and performance analytics for information only. It does not execute trades or give personal investment advice. Trading involves substantial risk of loss.")
+            .font(.caption2).foregroundStyle(Theme.text3)
+            .padding(.top, 4)
+    }
+}
+
+/// Lets any screen use the Card list layout with the app background and pull-to-refresh.
+struct ScreenScroll<Content: View>: View {
+    var refresh: (() async -> Void)? = nil
+    @ViewBuilder var content: Content
+    var body: some View {
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: Space.m) { content }
+                .padding(.horizontal, Space.screen)
+                .padding(.vertical, Space.s)
+        }
+        .scrollDismissesKeyboard(.interactively)
+        .background(AppBackground())
+        .refreshable { await refresh?() }
     }
 }

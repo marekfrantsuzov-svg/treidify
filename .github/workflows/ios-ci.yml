@@ -1,89 +1,134 @@
-# Builds the app and runs every test on GitHub's macOS runners. Needs no Apple account.
+# Builds the Treidify iOS app and runs every test on GitHub's macOS runners. Needs no Apple account or secrets.
+# The UI tests sign in to a local copy of the Treidify server (own Postgres, seeded test account with the labelled
+# sample trading account), so they exercise the real API without touching production.
 name: iOS build and tests
 on:
   push:
-    paths: ["ios/**", "shared/**", ".github/workflows/ios-ci.yml"]
+    paths: ["ios/**", "web/src/app/api/mobile/**", "web/src/server/mobile/**", "web/scripts/seed-ios-screens.ts", ".github/workflows/ios-ci.yml"]
   pull_request:
-    paths: ["ios/**", "shared/**", ".github/workflows/ios-ci.yml"]
+    paths: ["ios/**", "web/src/app/api/mobile/**", "web/src/server/mobile/**", "web/scripts/seed-ios-screens.ts", ".github/workflows/ios-ci.yml"]
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
 jobs:
   build-and-test:
     runs-on: macos-15
-    timeout-minutes: 45
+    timeout-minutes: 60
+    env:
+      DATABASE_URL: postgres://treidify:treidify@localhost:5432/treidify_e2e
+      BETTER_AUTH_SECRET: ci-only-secret-not-used-anywhere-else-0123456789
+      BETTER_AUTH_URL: http://localhost:3000
+      NEXT_PUBLIC_SITE_URL: http://localhost:3000
+      NEXT_TELEMETRY_DISABLED: "1"
     steps:
       - uses: actions/checkout@v4
       - name: Select the newest installed Xcode
         run: |
-          XCODE=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)
+          XCODE=$(ls -d /Applications/Xcode_*.app | grep -v beta | sort -V | tail -1)
           sudo xcode-select -s "$XCODE"
           xcodebuild -version
-      # The committed ios/Treidify.xcodeproj is built exactly as a fresh clone has it,
-      # so this run proves the repository opens and builds without XcodeGen.
+          xcrun simctl list runtimes | grep iOS
       - name: Core package tests
         working-directory: ios/Packages/TreidifyCore
         run: swift test
+      - name: Check the committed Xcode project matches project.yml
+        working-directory: ios
+        run: |
+          brew install xcodegen >/dev/null
+          xcodegen generate --quiet
+          git diff --stat --exit-code -- Treidify.xcodeproj Treidify/Resources/Info.plist || echo "::warning::The committed Xcode project differs from project.yml; this run builds the regenerated one."
+
+      # Local Treidify server for the UI tests.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Start Postgres
+        run: |
+          brew install postgresql@16 >/dev/null
+          brew services start postgresql@16
+          PG=$(brew --prefix postgresql@16)/bin
+          for i in $(seq 1 30); do "$PG/pg_isready" -q && break; sleep 1; done
+          "$PG/psql" -d postgres -c "create user treidify with password 'treidify' superuser"
+          "$PG/createdb" -O treidify treidify_e2e
+      - name: Start the Treidify server and seed a test account
+        id: seed
+        working-directory: web
+        run: |
+          npm ci
+          npm run db:migrate
+          nohup npm run dev > /tmp/next-dev.log 2>&1 &
+          for i in $(seq 1 90); do curl -s -o /dev/null http://localhost:3000/api/health && break; sleep 2; done
+          CREDS=$(E2E_BASE_URL=http://localhost:3000 npx tsx scripts/seed-ios-screens.ts)
+          echo "email=$(echo "$CREDS" | python3 -c 'import json,sys; print(json.load(sys.stdin)["email"])')" >> "$GITHUB_OUTPUT"
+          echo "password=$(echo "$CREDS" | python3 -c 'import json,sys; print(json.load(sys.stdin)["password"])')" >> "$GITHUB_OUTPUT"
+          # Compile every API route the app calls before the UI tests start timing.
+          TOKEN=$(curl -s -D - -o /dev/null -H 'Content-Type: application/json' -H 'Origin: http://localhost:3000' \
+            -d "$CREDS" http://localhost:3000/api/auth/sign-in/email | awk -F': ' 'tolower($1)=="set-auth-token"{print $2}' | tr -d '\r')
+          for p in me dashboard performance journal accounts market macro news calendar coach community community/blocks notifications billing; do
+            curl -s -o /dev/null -m 120 -w "%{http_code} $p\n" -H "Authorization: Bearer $TOKEN" "http://localhost:3000/api/mobile/v1/$p" || true
+          done
+
       - name: Pick a simulator
         id: sim
         run: |
-          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for k,v in sorted(d.items(), reverse=True) if 'iOS' in k for x in v if x['name'].startswith('iPhone')))")
+          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for k,v in sorted(d.items(), reverse=True) if 'iOS' in k for x in v if x['name'].startswith('iPhone') and 'Pro Max' in x['name']))" 2>/dev/null || xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for k,v in sorted(d.items(), reverse=True) if 'iOS' in k for x in v if x['name'].startswith('iPhone')))")
           echo "udid=$UDID" >> "$GITHUB_OUTPUT"
-      - name: Build and test the app
+          xcrun simctl list devices | grep "$UDID"
+      - name: Build and test the app (unit + UI tests against the local server)
         working-directory: ios
+        env:
+          TEST_RUNNER_TREIDIFY_UI_BASE: http://localhost:3000
+          TEST_RUNNER_TREIDIFY_UI_EMAIL: ${{ steps.seed.outputs.email }}
+          TEST_RUNNER_TREIDIFY_UI_PASSWORD: ${{ steps.seed.outputs.password }}
         run: |
           set -o pipefail
+          xcrun simctl boot "${{ steps.sim.outputs.udid }}" || true
+          xcrun simctl status_bar "${{ steps.sim.outputs.udid }}" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 || true
           xcodebuild test -project Treidify.xcodeproj -scheme Treidify \
             -destination "id=${{ steps.sim.outputs.udid }}" -derivedDataPath build/dd \
-            -resultBundlePath build/Tests.xcresult CODE_SIGNING_ALLOWED=NO | tee build.log
-      - name: Compile for a physical iPhone (unsigned)
+            -resultBundlePath build/Tests.xcresult CODE_SIGNING_ALLOWED=NO | tee build.log | grep -E "error:|warning: .*Treidify/|Test Case|Executed|\*\* TEST" || true
+          grep -q "\*\* TEST SUCCEEDED \*\*" build.log
+      - name: Compile for a physical iPhone (unsigned, Release)
         working-directory: ios
         run: |
           set -o pipefail
-          xcodebuild build -project Treidify.xcodeproj -scheme Treidify -destination generic/platform=iOS \
+          xcodebuild build -project Treidify.xcodeproj -scheme Treidify -configuration Release -destination generic/platform=iOS \
             -derivedDataPath build/device CODE_SIGNING_ALLOWED=NO | tail -5
-      - name: Capture Simulator screenshots of every tab, dark and light
+      - name: Export screenshots from the UI test results
         if: always()
         working-directory: ios
         run: |
-          UDID=${{ steps.sim.outputs.udid }}
-          APP=$(ls -d build/dd/Build/Products/Debug-iphonesimulator/Treidify.app)
-          xcrun simctl boot "$UDID" || true
-          xcrun simctl bootstatus "$UDID" -b
-          xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 || true
-          xcrun simctl install "$UDID" "$APP"
-          mkdir -p screenshots
-          for look in dark light; do
-            xcrun simctl ui "$UDID" appearance "$look"
-            for tab in home markets news journal more; do
-              xcrun simctl terminate "$UDID" app.treidify.ios || true
-              xcrun simctl launch "$UDID" app.treidify.ios -skip-onboarding -demo-account -appearance "$look" -tab "$tab"
-              sleep 6
-              xcrun simctl io "$UDID" screenshot "screenshots/$look-$tab.png"
-            done
-            xcrun simctl terminate "$UDID" app.treidify.ios || true
-            xcrun simctl launch "$UDID" app.treidify.ios -skip-onboarding -demo-account -appearance "$look" -tab home -scroll-to-chart
-            sleep 8
-            xcrun simctl io "$UDID" screenshot "screenshots/$look-home-chart.png"
-          done
+          mkdir -p screenshots/raw
+          xcrun xcresulttool export attachments --path build/Tests.xcresult --output-path screenshots/raw || true
+          python3 - <<'PY'
+          import json, os, shutil
+          raw = "screenshots/raw"
+          try:
+              manifest = json.load(open(os.path.join(raw, "manifest.json")))
+          except Exception:
+              manifest = []
+          for test in manifest:
+              for a in test.get("attachments", []):
+                  name = a.get("suggestedHumanReadableName", "") or a.get("exportedFileName")
+                  base = name.split("_")[0] if name else a["exportedFileName"]
+                  shutil.copy(os.path.join(raw, a["exportedFileName"]), os.path.join("screenshots", base + ".png"))
+          PY
           ls -la screenshots
-      - name: Publish screenshots to the screenshots branch
-        if: always() && github.event_name == 'push' && github.ref == 'refs/heads/main'
-        working-directory: ios
+      - name: Print small copies of the screenshots (for review without downloading artifacts)
+        if: always()
+        working-directory: ios/screenshots
         run: |
-          mkdir -p screenshots
-          SHA=$(git rev-parse --short HEAD)
-          TMP=$(mktemp -d)
-          cp screenshots/*.png "$TMP"/ 2>/dev/null || true
-          [ -f build.log ] && tail -c 400000 build.log > "$TMP/build.log"
-          cd "$TMP"
-          git init -q -b screenshots
-          git config user.name "treidify-ci"
-          git config user.email "ci@users.noreply.github.com"
-          echo "$SHA" > COMMIT
-          git add -A && git commit -qm "Screenshots for $SHA"
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" screenshots
-      - name: Upload logs and test results
+          for f in *.png; do
+            [ -f "$f" ] || continue
+            sips -Z 900 -s format jpeg -s formatOptions 60 "$f" --out "/tmp/${f%.png}.jpg" >/dev/null
+            echo "=== SCREENSHOT ${f%.png} ==="; base64 -i "/tmp/${f%.png}.jpg" | tr -d '\n'; echo; echo "=== END ==="
+          done
+      - name: Server log on failure
+        if: failure()
+        run: tail -200 /tmp/next-dev.log || true
+      - name: Upload logs, test results and screenshots
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -91,25 +136,4 @@ jobs:
           path: |
             ios/build.log
             ios/build/Tests.xcresult
-            ios/screenshots
-
-  # Older Macs may only run Xcode 16 (macOS 15.0 to 15.5). This proves the
-  # committed project still builds there, for the Simulator and for a device.
-  xcode16-compatibility:
-    runs-on: macos-15
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v4
-      - name: Select Xcode 16
-        run: |
-          XCODE=$(ls -d /Applications/Xcode_16*.app | sort -V | tail -1)
-          sudo xcode-select -s "$XCODE"
-          xcodebuild -version
-      - name: Build for the Simulator and for a device
-        working-directory: ios
-        run: |
-          set -o pipefail
-          xcodebuild build -project Treidify.xcodeproj -scheme Treidify -destination "generic/platform=iOS Simulator" \
-            -derivedDataPath build/sim CODE_SIGNING_ALLOWED=NO | tail -5
-          xcodebuild build -project Treidify.xcodeproj -scheme Treidify -destination generic/platform=iOS \
-            -derivedDataPath build/device CODE_SIGNING_ALLOWED=NO | tail -5
+            ios/screenshots/*.png

@@ -1,0 +1,115 @@
+{
+  "identifier": "7D3B2F2E",
+  "nonRenewingSubscriptions": [],
+  "products": [],
+  "settings": {
+    "_applicationInternalID": "",
+    "_developerTeamID": "",
+    "_failTransactionsEnabled": false,
+    "_lastSynchronizedDate": 0,
+    "_locale": "en_US",
+    "_storefront": "USA",
+    "_storeKitErrors": []
+  },
+  "subscriptionGroups": [
+    {
+      "id": "21700001",
+      "localizations": [],
+      "name": "Treidify",
+      "subscriptions": [
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "399.00",
+          "familyShareable": false,
+          "groupNumber": 1,
+          "internalID": "4ecbdf1ac5",
+          "introductoryOffer": null,
+          "localizations": [
+            {
+              "description": "Everything in Treidify, billed yearly",
+              "displayName": "Premium (yearly)",
+              "locale": "en_US"
+            }
+          ],
+          "productID": "com.treidify.app.premium.annual",
+          "recurringSubscriptionPeriod": "P1Y",
+          "referenceName": "com.treidify.app.premium.annual",
+          "subscriptionGroupID": "21700001",
+          "type": "RecurringSubscription",
+          "winbackOffers": []
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "49.00",
+          "familyShareable": false,
+          "groupNumber": 1,
+          "internalID": "089aac3b29",
+          "introductoryOffer": null,
+          "localizations": [
+            {
+              "description": "Everything in Treidify",
+              "displayName": "Premium",
+              "locale": "en_US"
+            }
+          ],
+          "productID": "com.treidify.app.premium.monthly",
+          "recurringSubscriptionPeriod": "P1M",
+          "referenceName": "com.treidify.app.premium.monthly",
+          "subscriptionGroupID": "21700001",
+          "type": "RecurringSubscription",
+          "winbackOffers": []
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "195.00",
+          "familyShareable": false,
+          "groupNumber": 2,
+          "internalID": "46082e2d24",
+          "introductoryOffer": null,
+          "localizations": [
+            {
+              "description": "Dashboard, analytics and market intelligence, billed yearly",
+              "displayName": "Essential (yearly)",
+              "locale": "en_US"
+            }
+          ],
+          "productID": "com.treidify.app.essential.annual",
+          "recurringSubscriptionPeriod": "P1Y",
+          "referenceName": "com.treidify.app.essential.annual",
+          "subscriptionGroupID": "21700001",
+          "type": "RecurringSubscription",
+          "winbackOffers": []
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "24.00",
+          "familyShareable": false,
+          "groupNumber": 2,
+          "internalID": "c33091212b",
+          "introductoryOffer": null,
+          "localizations": [
+            {
+              "description": "Dashboard, analytics and market intelligence",
+              "displayName": "Essential",
+              "locale": "en_US"
+            }
+          ],
+          "productID": "com.treidify.app.essential.monthly",
+          "recurringSubscriptionPeriod": "P1M",
+          "referenceName": "com.treidify.app.essential.monthly",
+          "subscriptionGroupID": "21700001",
+          "type": "RecurringSubscription",
+          "winbackOffers": []
+        }
+      ]
+    }
+  ],
+  "version": {
+    "major": 4,
+    "minor": 0
+  }
+}
